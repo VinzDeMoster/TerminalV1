@@ -44,7 +44,8 @@ header .logo{background:var(--ac);color:#000;padding:2px 8px;font-weight:800;let
 #cmd button{background:var(--ac);color:#000;border:0;font:inherit;font-weight:800;padding:0 10px}
 #st{font-size:11px;color:var(--mut);text-align:right;line-height:1.2}
 header select,header .small-btn,#lock{background:#000;color:var(--ac);border:1px solid var(--bd);font:inherit;padding:4px 7px}
-#tape{height:46px;flex:none;border-bottom:1px solid var(--bd)}
+#tape{height:56px;min-height:56px;flex:0 0 56px;border-bottom:1px solid var(--bd);overflow:hidden}
+#tape .tradingview-widget-container,#tape .tradingview-widget-container__widget,#tape iframe{height:56px!important;min-height:56px!important;width:100%!important}
 .chips{padding:5px 8px;gap:4px;border-bottom:1px solid var(--bd)}
 .chips button{border:1px solid var(--bd);background:#000;color:var(--mut);padding:4px 9px;font-size:12px;text-transform:uppercase}
 .chips button.on{background:var(--ac);color:#000;border-color:var(--ac)}
