@@ -100,6 +100,12 @@ body.warning-open{overflow:hidden}
  #language,#quick-news,#lock{padding:4px 6px;font-size:11px}
  .warning-box{padding:22px 16px 16px}
 }
+
+/* Bottom navigation spacing: keep labels separated and scroll horizontally on narrow screens. */
+#nav{display:flex;flex:0 0 auto;align-items:stretch;gap:0;overflow-x:auto;overflow-y:hidden;white-space:nowrap;scrollbar-width:none;-webkit-overflow-scrolling:touch;min-height:48px;padding-bottom:env(safe-area-inset-bottom)}
+#nav::-webkit-scrollbar{display:none}
+#nav button{flex:0 0 auto;width:auto;min-width:max-content;padding:13px 14px;line-height:1.35;letter-spacing:.01em;white-space:nowrap}
+@media(max-width:560px){#nav button{flex:0 0 auto;min-width:max-content;padding:13px 12px;font-size:10.5px;letter-spacing:0}}
 </style>
 </head>
 <body>
@@ -409,7 +415,7 @@ function findWatchSymbols(){
 }
 function renderWatchlist(){
  const host=$("watch-items");if(!host)return;
- host.innerHTML=watchlist.length?watchlist.map((s,i)=>`<div class="watch-row"><span><strong>☆ ${s}</strong></span><button class="small-btn" data-remove="${i}" aria-label="Hapus ${s}">Hapus</button></div>`).join(""):'<div class="muted">Watchlist masih kosong. Cari saham di atas untuk mulai menambahkan.</div>';
+ host.innerHTML=watchlist.length?watchlist.map((s,i)=>`<div class="watch-row"><span><strong>☆ ${s}</strong></span><button class="small-btn" data-remove="${i}" aria-label="Hapus ${s}">${LANG==="en"?"Remove":"Hapus"}</button></div>`).join(""):'<div class="muted">Watchlist masih kosong. Cari saham di atas untuk mulai menambahkan.</div>';
  safeSet("tg_watchlist",watchlist);
  const groups=[{name:"Watchlist",symbols:watchlist.map(s=>({name:s,displayName:s.split(":").pop()}))}];
  if(watchlist.length)mount($("watch-quotes"),"market-quotes",{...base,isTransparent:false,showSymbolLogo:true,showFloatingTooltip:true,showMarketStatus:true,showVolume:true,show52WeekHighLow:true,symbolsGroups:groups});
@@ -575,6 +581,134 @@ const DICT={en:{
 "Kode, mis. AAPL / TSE:7203 / SPY":"Ticker, e.g. AAPL / TSE:7203 / SPY","Cari kode/nama, mis. BBCA atau Apple":"Search ticker/name, e.g. BBCA or Apple","Atau simbol lengkap: IDX:BBCA":"Or full symbol: IDX:BBCA","Nama perusahaan, mis. Microsoft atau Toyota":"Company name, e.g. Microsoft or Toyota",
 "Loading worldwide articles…":"Loading worldwide articles…","No articles found":"No articles found for this category","Today":"Today","Yesterday":"Yesterday","Open original source":"Open original source","articles displayed":"articles displayed","Updated":"Updated","Articles from international publishers without an app-imposed article count limit. Feeds may be delayed.":"Articles from international publishers without an app-imposed article count limit. Feeds may be delayed.","Unable to load news":"Unable to load news","Notifications on":"Notifications on","Notifications are not supported":"This browser does not support notifications","Notifications enabled while this page is open.":"Notifications enabled while this page is open.","Notification permission was not granted.":"Notification permission was not granted.",
 "Searching company database…":"Searching company database…","No matching company found.":"No matching company found.","Not listed in database":"Not listed in database","Parent / owner organizations":"Parent / owner organizations","Founders":"Founders","CEO":"CEO","Headquarters location":"Headquarters location","Country":"Country","This is public reference data, not a verified real-time shareholder register. A headquarters entry may be a city or region rather than a street address.":"This is public reference data, not a verified real-time shareholder register. A headquarters entry may be a city or region rather than a street address.","View Wikidata source":"View Wikidata source","Result for":"Result for","BUKA":"OPEN","TUTUP":"CLOSED","Jam buka:":"Open:","Jam tutup:":"Close:","Sesi:":"Sessions:","Libur:":"Holiday:","waktu lokal":"local time","Akhir pekan":"Weekend","Perdagangan hari ini telah selesai.":"Today’s trading session has ended.","Sesi perdagangan sedang berlangsung.":"Trading session is in progress.","Sesi berikutnya mulai pukul ":"Next session starts at ","Tidak ada sesi reguler hari ini":"No regular session today","Di luar jam perdagangan reguler atau sedang jeda sesi.":"Outside regular trading hours or during a session break.","Waktu New York":"New York time","Bursa ":"Exchange ","waktu lokal":"local time","Company lookup failed":"Company lookup failed","Buka":"Open","Terbesar":"Largest","Dividen tinggi":"High dividends","Naik hari ini":"Top gainers today","Dekat puncak 52 mgg":"Near 52-week high","Tren naik (>SMA50)":"Uptrend (>SMA50)","Rekor tertinggi":"All-time high","Volume ramai":"High volume","Volume tak biasa":"Unusual volume","Valuasi (P/E)":"Valuation (P/E)","Laba & margin":"Earnings & margins","Turun dalam":"Top losers","Oversold":"Oversold","Overbought":"Overbought","Laporan minggu ini":"Reports this week","AMERIKA & OSEANIA":"AMERICAS & OCEANIA","AFRIKA & TIMUR TENGAH":"AFRICA & MIDDLE EAST","ASET 24 JAM":"24/7 ASSETS","Kalender hari libur khusus tidak terhubung":"Special exchange holiday calendar is not connected","Akhir pekan; bursa reguler tutup.":"Weekend; regular exchanges are closed.","Tidak ada sesi hari ini":"No session today","Di luar jam perdagangan reguler atau sedang jeda sesi.":"Outside regular trading hours or during a session break.","Hapus":"Remove","Watchlist masih kosong. Cari saham di atas untuk mulai menambahkan.":"Your watchlist is empty. Search above to add a stock.","Berhasil ditambahkan.":"Added successfully.","Simbol sudah ada di Watchlist.":"Symbol is already in the watchlist.","Format belum sesuai. Contoh: IDX:BBCA atau NASDAQ:AAPL.":"Invalid format. Example: IDX:BBCA or NASDAQ:AAPL.","Tidak ditemukan di katalog populer. Coba kode lain atau masukkan BURSA:KODE secara manual.":"Not found in the popular catalog. Try another ticker or enter EXCHANGE:TICKER manually.","Belum ada kutipan untuk ditampilkan.":"No quotes to display yet.","Menyiapkan berita…":"Preparing news…","Mengambil feed berita…":"Fetching news feeds…","Bursa":"Exchange","Kripto":"Crypto", "BUKA":"OPEN","TUTUP":"CLOSED","Jam buka:":"Open:","Jam tutup:":"Close:","Sesi:":"Sessions:","Libur:":"Holiday:","Akhir pekan":"Weekend","Perdagangan hari ini telah selesai.":"Today’s trading session has ended.","Sesi perdagangan sedang berlangsung.":"Trading session is in progress.","Sesi berikutnya mulai pukul ":"Next session starts at ","Tidak ada sesi reguler hari ini":"No regular session today","Di luar jam perdagangan reguler atau sedang jeda sesi.":"Outside regular trading hours or during a session break.","Waktu New York":"New York time","Bursa ":"Exchange "
+,"PETA SEKTOR NEGARA INI":"THIS COUNTRY'S SECTOR MAP"
+,"SEKTOR DUNIA (ETF SEKTOR AS & GLOBAL)":"GLOBAL SECTORS (US & GLOBAL ETFs)"
+,"SAHAM DIVIDEN TERTINGGI":"TOP DIVIDEND STOCKS"
+,"buka di TradingView ↗":"open on TradingView ↗"
+,"ETF DIVIDEN & PENDAPATAN TERBAIK (klik judul kolom untuk mengurutkan)":"TOP DIVIDEND & INCOME ETFs (click column headings to sort)"
+,"PETA ETF AS (BERDASARKAN KELAS ASET)":"US ETF MAP (BY ASSET CLASS)"
+,"DAFTAR ETF":"ETF LIST"
+,"JAM OPERASIONAL BURSA DUNIA":"GLOBAL EXCHANGE HOURS"
+,"Jam lokal setiap bursa, termasuk jam buka/tutup dan sesi. Akhir pekan terdeteksi otomatis; hari libur nasional/bursa khusus perlu dicek pada kalender resmi karena belum ada feed kalender libur terhubung.":"Local time for each exchange, including opening/closing hours and sessions. Weekends are detected automatically; special public and exchange holidays should be checked against official calendars because no holiday-calendar feed is connected."
+,"NOTIFIKASI PUSH · JALAN WALAU HALAMAN DITUTUP":"PUSH NOTIFICATIONS · WORK EVEN WHEN THE PAGE IS CLOSED"
+,"ALERT HARGA / PERGERAKAN (SAHAM, ETF, INDEKS, KRIPTO, FOREX)":"PRICE / MOVEMENT ALERTS (STOCKS, ETFs, INDICES, CRYPTO, FOREX)"
+,"Aktifkan notifikasi push":"Enable push notifications"
+,"Matikan notifikasi push":"Disable push notifications"
+,"Berita: sumber resmi saja (Fed, ECB, SEC)":"News: official sources only (Fed, ECB, SEC)"
+,"Berita: resmi + media besar":"News: official sources + major media"
+,"Berita: tidak usah":"News: none"
+,"Simbol: NASDAQ:AAPL, TSE:7203, BINANCE:BTCUSDT, FX:EURUSD":"Symbol: NASDAQ:AAPL, TSE:7203, BINANCE:BTCUSDT, FX:EURUSD"
+,"Harga naik ke ≥":"Price rises to ≥"
+,"Harga turun ke ≤":"Price falls to ≤"
+,"Naik ≥ % hari ini":"Up ≥ % today"
+,"Turun ≥ % hari ini":"Down ≥ % today"
+,"Nilai":"Value"
+,"＋ Pasang":"＋ Set alert"
+,"Server mengecek berita dan harga tiap beberapa menit (bukan per detik), jadi notifikasi bisa terlambat 5–15 menit. Data harga dari Yahoo Finance dan bisa tertunda. Bukan saran investasi.":"The server checks news and prices every few minutes (not every second), so notifications may be delayed by 5–15 minutes. Price data from Yahoo Finance may also be delayed. Not investment advice."
+,"KURS MATA UANG DUNIA":"GLOBAL CURRENCY RATES"
+,"Pilih USD, EUR, GBP, IDR, atau mata uang lain sebagai acuan. Menampilkan kurs referensi terbaru yang tersedia dari berbagai mata uang dunia; bukan harga jual/beli bank atau money changer.":"Choose USD, EUR, GBP, IDR, or another currency as the base. Shows the latest available reference rates for currencies worldwide; not bank or exchange-office buy/sell prices."
+,"Mata uang dasar":"Base currency"
+,"Cari kode/nama mata uang":"Search currency code/name"
+,"Memuat kurs…":"Loading exchange rates…"
+,"HARGA PER UNIT ASET":"ASSET PRICE PER UNIT"
+,"Cari simbol saham, ETF, reksa dana yang terdaftar di bursa, indeks, komoditas, forex, atau kripto untuk melihat harga satu unit/lembar terbaru yang tersedia.":"Search for a stock, ETF, exchange-listed fund, index, commodity, forex pair, or cryptocurrency to see the latest available price per unit/share."
+,"Contoh: NASDAQ:AAPL, AMEX:VOO, IDX:BBCA":"Example: NASDAQ:AAPL, AMEX:VOO, IDX:BBCA"
+,"Lihat harga":"Show price"
+,"Masukkan simbol aset untuk melihat harga per unit.":"Enter an asset symbol to see its unit price."
+,"Harga mengikuti data dari TradingView dan dapat tertunda tergantung bursa serta jenis aset. Harga satu unit/lembar tidak termasuk biaya transaksi, pajak, spread, atau kurs konversi. Ini informasi pasar, bukan ajakan membeli.":"Prices are provided by TradingView and may be delayed depending on the exchange and asset type. The per-unit/share price excludes transaction fees, taxes, spreads, and currency conversion. Market information only, not a recommendation to buy."
+,"INFORMASI PERUSAHAAN & PEMILIK":"COMPANY & OWNERSHIP INFORMATION"
+,"Cari perusahaan untuk melihat organisasi induk/pemilik yang tercatat, pendiri, CEO, dan lokasi kantor pusat jika tersedia.":"Search for a company to see its recorded parent/owner organizations, founders, CEO, and headquarters location, when available."
+,"Nama perusahaan, mis. Microsoft atau Toyota":"Company name, e.g. Microsoft or Toyota"
+,"Data bersumber dari Wikidata dan dapat tidak lengkap atau tertinggal. CEO/pendiri bukan otomatis pemilik saham. Pemegang saham utama tidak selalu dipublikasikan; periksa laporan tahunan dan keterbukaan resmi perusahaan.":"Data is sourced from Wikidata and may be incomplete or outdated. A CEO/founder is not automatically a shareholder. Major shareholders are not always disclosed; check annual reports and official company disclosures."
+,"WATCHLIST / FAVORIT":"WATCHLIST / FAVORITES"
+,"Cari nama perusahaan atau kode saham. Pilih hasil pencarian untuk menambahkannya. Kamu juga bisa memasukkan simbol TradingView lengkap.":"Search by company name or ticker. Select a search result to add it, or enter a full TradingView symbol."
+,"Cari kode/nama, mis. BBCA atau Apple":"Search ticker/name, e.g. BBCA or Apple"
+,"Atau simbol lengkap: IDX:BBCA":"Or full symbol: IDX:BBCA"
+,"＋ Tambah":"＋ Add"
+,"KUTIPAN WATCHLIST":"WATCHLIST QUOTES"
+,"Menyiapkan berita…":"Preparing news…"
+,"Seluruh dunia":"Worldwide"
+,"Bisnis & pasar":"Business & markets"
+,"Teknologi":"Technology"
+,"Ekonomi":"Economy"
+,"Afrika & Timur Tengah":"Africa & Middle East"
+,"Tidak ditemukan di katalog populer. Coba kode lain atau masukkan BURSA:KODE secara manual.":"No match in the popular catalog. Try another ticker or enter EXCHANGE:TICKER manually."
+,"Format belum sesuai. Contoh: IDX:BBCA atau NASDAQ:AAPL.":"Invalid format. Example: IDX:BBCA or NASDAQ:AAPL."
+,"Simbol sudah ada di Watchlist.":"Symbol is already in the watchlist."
+,"Berhasil ditambahkan.":"Successfully added."
+,"Watchlist masih kosong. Cari saham di atas untuk mulai menambahkan.":"Your watchlist is empty. Search above to add a stock."
+,"Belum ada kutipan untuk ditampilkan.":"No quotes to display yet."
+,"Belum ada alert.":"No alerts yet."
+,"AKTIF":"ACTIVE"
+,"TERPICU":"TRIGGERED"
+,"Aktifkan lagi":"Reactivate"
+,"Hapus":"Remove"
+,"Push AKTIF di perangkat ini. Notifikasi tetap masuk walau halaman ditutup.":"Push notifications are ACTIVE on this device. Notifications can arrive even when the page is closed."
+,"Push belum aktif di perangkat ini.":"Push notifications are not enabled on this device."
+,"Firebase belum diisi (lihat BACA-SAYA.txt).":"Firebase is not configured (see README.txt)."
+,"Firebase belum diisi. Alert dan push butuh Firebase + server notifikasi (lihat BACA-SAYA.txt).":"Firebase is not configured. Alerts and push notifications require Firebase and a notification server (see README.txt)."
+,"Notifikasi push dimatikan":"Push notifications disabled"
+,"Notifikasi push aktif ✔":"Push notifications enabled ✔"
+,"Terkunci: halaman sulit ter-reload atau tertutup":"Locked: the page is harder to reload or close"
+,"Kunci dibuka":"Lock disabled"
+,"Terkunci 🔒 Ketuk gembok untuk membuka":"Locked 🔒 Tap the lock to unlock"
+,"Isi konfigurasi Firebase dulu (lihat BACA-SAYA.txt)":"Configure Firebase first (see README.txt)"
+,"Browser belum mendukung push. iPhone: Bagikan > Tambah ke Layar Utama dulu.":"This browser does not support push notifications. On iPhone: Share > Add to Home Screen first."
+,"Push butuh https (GitHub Pages) atau localhost":"Push requires HTTPS (GitHub Pages) or localhost"
+,"Izin ditolak. Aktifkan di pengaturan situs pada browser.":"Permission denied. Enable it in your browser's site settings."
+,"Pengaturan berita disimpan":"News settings saved"
+,"Gagal menyimpan":"Save failed"
+,"Alert dipasang ✔":"Alert created ✔"
+,"Alert tersimpan. Aktifkan push agar notifikasinya sampai ke HP.":"Alert saved. Enable push notifications to receive it on your phone."
+,"Cari":"Search"
+,"Buka":"Open"
+,"Perbarui":"Refresh"
+,"Emas":"Gold"
+,"Pilih ↗":"Select ↗"
+,"KODE + ENTER (AAPL, TSE:7203, BTC)":"TICKER + ENTER (AAPL, TSE:7203, BTC)"
+,"Kunci halaman":"Lock page"
+,"Tutup peringatan":"Close warning"
+,"Pasar":"Markets"
+,"Kurs":"Rates"
+,"Harga Aset":"Asset Prices"
+,"Jam Global":"Global Hours"
+,"Pemilik":"Owners"
+,"Saring":"Screener"
+,"Sektor":"Sectors"
+,"Dividen":"Dividends"
+,"Kutipan Watchlist":"Watchlist Quotes",
+"Alert":"Alerts","Watchlist":"Watchlist","ETF":"ETFs","Chart":"Chart",
+"PETA SEKTOR NEGARA INI":"THIS COUNTRY'S SECTOR MAP",
+"SEKTOR DUNIA (ETF SEKTOR AS & GLOBAL)":"GLOBAL SECTORS (US & GLOBAL ETFs)",
+"SAHAM DIVIDEN TERTINGGI":"TOP DIVIDEND STOCKS",
+"buka di TradingView ↗":"open on TradingView ↗",
+"ETF DIVIDEN & PENDAPATAN TERBAIK (klik judul kolom untuk mengurutkan)":"TOP DIVIDEND & INCOME ETFs (click a column heading to sort)",
+"PETA ETF AS (BERDASARKAN KELAS ASET)":"US ETF MAP (BY ASSET CLASS)",
+"DAFTAR ETF":"ETF LIST",
+"Jam lokal setiap bursa, termasuk jam buka/tutup dan sesi. Akhir pekan terdeteksi otomatis; hari libur nasional/bursa khusus perlu dicek pada kalender resmi karena belum ada feed kalender libur terhubung.":"Local time for each exchange, including opening/closing hours and sessions. Weekends are detected automatically; national and special exchange holidays should be checked on official calendars because no holiday-calendar feed is connected.",
+"NOTIFIKASI PUSH · JALAN WALAU HALAMAN DITUTUP":"PUSH NOTIFICATIONS · WORK EVEN WHEN THE PAGE IS CLOSED",
+"Aktifkan notifikasi push":"Enable push notifications",
+"Berita: sumber resmi saja (Fed, ECB, SEC)":"News: official sources only (Fed, ECB, SEC)",
+"Berita: resmi + media besar":"News: official sources + major media",
+"Berita: tidak usah":"News: none",
+"ALERT HARGA / PERGERAKAN (SAHAM, ETF, INDEKS, KRIPTO, FOREX)":"PRICE / MOVEMENT ALERTS (STOCKS, ETFs, INDICES, CRYPTO, FOREX)",
+"Server mengecek berita dan harga tiap beberapa menit (bukan per detik), jadi notifikasi bisa terlambat 5–15 menit. Data harga dari Yahoo Finance dan bisa tertunda. Bukan saran investasi.":"The server checks news and prices every few minutes (not every second), so notifications may be delayed by 5–15 minutes. Yahoo Finance prices may also be delayed. Not investment advice.",
+"Memuat kurs…":"Loading exchange rates…",
+"Pilih USD, EUR, GBP, IDR, atau mata uang lain sebagai acuan. Menampilkan kurs referensi terbaru yang tersedia dari berbagai mata uang dunia; bukan harga jual/beli bank atau money changer.":"Choose USD, EUR, GBP, IDR, or another currency as the base. Shows the latest available reference rates for currencies worldwide; not bank or money-changer buy/sell prices.",
+"Harga satu unit/lembar tidak termasuk biaya transaksi, pajak, spread, atau kurs konversi.":"The price per unit/share excludes transaction fees, taxes, spreads, and currency conversion.",
+"Informasi perusahaan & pemilik":"Company & ownership information",
+"Cari perusahaan untuk melihat organisasi induk/pemilik yang tercatat, pendiri, CEO, dan lokasi kantor pusat jika tersedia.":"Search for a company to see its recorded parent/owner organizations, founders, CEO, and headquarters location, if available.",
+"Cari nama perusahaan atau kode saham. Pilih hasil pencarian untuk menambahkannya. Kamu juga bisa memasukkan simbol TradingView lengkap.":"Search by company name or ticker. Select a result to add it, or enter a full TradingView symbol.",
+"Data bersumber dari Wikidata dan dapat tidak lengkap atau tertinggal. CEO/pendiri bukan otomatis pemilik saham. Pemegang saham utama tidak selalu dipublikasikan; periksa laporan tahunan dan keterbukaan resmi perusahaan.":"Data comes from Wikidata and may be incomplete or outdated. A CEO or founder is not automatically a shareholder. Major shareholders are not always disclosed; check annual reports and official company disclosures.",
+"Cari kode/nama, mis. BBCA atau Apple":"Search ticker/name, e.g. BBCA or Apple",
+"Atau simbol lengkap: IDX:BBCA":"Or full symbol: IDX:BBCA",
+"Nama perusahaan, mis. Microsoft atau Toyota":"Company name, e.g. Microsoft or Toyota",
+"KUTIPAN WATCHLIST":"WATCHLIST QUOTES",
+"NH · BERITA TERBARU":"LATEST NEWS",
+"Jangan tampilkan peringatan ini lagi":"Do not show this warning again",
+"Informasi di website ini bersifat umum dan dapat berubah. Periksa kembali data serta sumber resmi sebelum mengambil keputusan.":"Information on this website is general and may change. Recheck data and official sources before making decisions.",
+"Mata uang dasar":"Base currency","Nilai":"Value","Emas":"Gold","Kripto":"Crypto","Forex":"Forex"
+
 }};
 const COUNTRY_EN={Amerika:"United States",Kanada:"Canada",Inggris:"United Kingdom",Jerman:"Germany",Prancis:"France",Italia:"Italy",Swedia:"Sweden",Turki:"Turkey",India:"India",Australia:"Australia",Jepang:"Japan","Korea Selatan":"South Korea",China:"China","Hong Kong":"Hong Kong",Taiwan:"Taiwan",Singapura:"Singapore",Malaysia:"Malaysia",Thailand:"Thailand",Vietnam:"Vietnam",Brasil:"Brazil",Indonesia:"Indonesia",Meksiko:"Mexico",Swiss:"Switzerland",Belanda:"Netherlands",Spanyol:"Spain","Arab Saudi":"Saudi Arabia","Uni Emirat Arab":"United Arab Emirates","Afrika Selatan":"South Africa","Selandia Baru":"New Zealand",Filipina:"Philippines",Kripto:"Crypto"};
 function tr(k){if(LANG==="en")return DICT.en[k]||k;return ID_EXTRA[k]||Object.entries(DICT.en).find(([id,en])=>en===k)?.[0]||k;}
@@ -588,11 +722,20 @@ function applyLanguage(){
  $("chips").innerHTML=ALL.map(m=>`<button data-m="${m.k}" class="${m.k===cur.k?"on":""}">${m.f} ${LANG==="en"?(COUNTRY_EN[m.n]||m.n):m.n}</button>`).join("");
  const categoryNames={world:"Seluruh dunia",business:"Bisnis & pasar",technology:"Teknologi",economy:"Ekonomi",asia:"Asia",europe:"Eropa",americas:"Amerika",africa:"Afrika & Timur Tengah"};if($("news-category"))Array.from($("news-category").options).forEach(o=>o.textContent=tr(categoryNames[o.value]||o.textContent));
  const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while(n=walker.nextNode()){if(n.__originalText===undefined)n.__originalText=n.nodeValue;let v=n.__originalText;if(LANG==="en"){for(const [id,en] of Object.entries(DICT.en)){if(id&&v.includes(id))v=v.split(id).join(en);}}n.nodeValue=v;}
- const attrs=[["kode","placeholder","Kode, mis. AAPL / TSE:7203 / SPY","Ticker, e.g. AAPL / TSE:7203 / SPY"],["watch-search","placeholder","Cari kode/nama, mis. BBCA atau Apple","Search ticker/name, e.g. BBCA or Apple"],["watch-symbol","placeholder","Atau simbol lengkap: IDX:BBCA","Or full symbol: IDX:BBCA"],["owner-search","placeholder","Nama perusahaan, mis. Microsoft atau Toyota","Company name, e.g. Microsoft or Toyota"]];for(const [id,a,idText,enText] of attrs)if($(id))$(id).setAttribute(a,LANG==="en"?enText:idText);
+ const attrs=[["cmdin","placeholder","KODE + ENTER (AAPL, TSE:7203, BTC)","TICKER + ENTER (AAPL, TSE:7203, BTC)"],["kode","placeholder","Kode, mis. AAPL / TSE:7203 / SPY","Ticker, e.g. AAPL / TSE:7203 / SPY"],["watch-search","placeholder","Cari kode/nama, mis. BBCA atau Apple","Search ticker/name, e.g. BBCA or Apple"],["watch-symbol","placeholder","Atau simbol lengkap: IDX:BBCA","Or full symbol: IDX:BBCA"],["owner-search","placeholder","Nama perusahaan, mis. Microsoft atau Toyota","Company name, e.g. Microsoft or Toyota"],["fx-filter","placeholder","Cari kode/nama mata uang","Search currency code/name"],["asset-symbol","placeholder","Contoh: NASDAQ:AAPL, AMEX:VOO, IDX:BBCA","Example: NASDAQ:AAPL, AMEX:VOO, IDX:BBCA"],["al-sym","placeholder","Simbol: NASDAQ:AAPL, TSE:7203, BINANCE:BTCUSDT, FX:EURUSD","Symbol: NASDAQ:AAPL, TSE:7203, BINANCE:BTCUSDT, FX:EURUSD"],["al-val","placeholder","Nilai","Value"]];for(const [id,a,idText,enText] of attrs)if($(id))$(id).setAttribute(a,LANG==="en"?enText:idText);
+ if($("lock"))$("lock").setAttribute("aria-label",LANG==="en"?"Lock page":"Kunci halaman");
+ if($("warning-close"))$("warning-close").setAttribute("aria-label",LANG==="en"?"Close warning":"Tutup peringatan");
  if($("language"))$("language").value=LANG;
+ pushUI();
+ if($ ("al-type")){const labels=LANG==="en"?["Price rises to ≥","Price falls to ≤","Up ≥ % today","Down ≥ % today"]:["Harga naik ke ≥","Harga turun ke ≤","Naik ≥ % hari ini","Turun ≥ % hari ini"];Array.from($("al-type").options).forEach((o,i)=>o.textContent=labels[i]||o.textContent);}
+ if($("cari"))$("cari").textContent=LANG==="en"?"Open":"Buka";
+ if($("asset-search"))$("asset-search").textContent=LANG==="en"?"Show price":"Lihat harga";
+ if($("owner-search-btn"))$("owner-search-btn").textContent=LANG==="en"?"Search":"Cari";
+ if($("watch-search-btn"))$("watch-search-btn").textContent=LANG==="en"?"Search":"Cari";
+ if($("fx-refresh"))$("fx-refresh").textContent=LANG==="en"?"Refresh":"Perbarui";
  if($("fx-base")&&fxCurrencies.length){const selected=$("fx-base").value;populateFxBases();$("fx-base").value=selected;}
 }
-$("language").addEventListener("change",e=>{LANG=e.target.value;try{localStorage.setItem("tg_lang",LANG)}catch(e){}base.locale=LANG;done={};drawChips();show(tab);tick();applyLanguage();});
+$("language").addEventListener("change",e=>{LANG=e.target.value;try{localStorage.setItem("tg_lang",LANG)}catch(e){}base.locale=LANG;done={};drawChips();show(tab);tick();applyLanguage();renderMarketTape();});
 
 // ===== Pengunci halaman, command bar, pita harga =====
 let LOCK=safeGet("tg_lock",true);
@@ -603,7 +746,10 @@ addEventListener("beforeunload",e=>{if(LOCK){e.preventDefault();e.returnValue=""
 try{history.pushState({l:1},"",location.href)}catch(e){}
 addEventListener("popstate",()=>{if(LOCK){try{history.pushState({l:1},"",location.href)}catch(e){}toast("Terkunci 🔒 Ketuk gembok untuk membuka");}});
 $("cmd").onsubmit=e=>{e.preventDefault();let k=normalizeAssetSymbol($("cmdin").value);if(!k)return;if(!k.includes(":")&&!(cur.k==="us"||cur.a))k=cur.df.split(":")[0]+":"+k;show("chart");chartGo(k);$("cmdin").blur();};
-mount($("tape"),"ticker-tape",{...base,displayMode:"compact",showSymbolLogo:false,symbols:[{proName:"FOREXCOM:SPXUSD",title:"S&P 500"},{proName:"FOREXCOM:NSXUSD",title:"Nasdaq"},{proName:"TVC:NI225",title:"Nikkei"},{proName:"TVC:HSI",title:"Hang Seng"},{proName:"XETR:DAX",title:"DAX"},{proName:"IDX:COMPOSITE",title:"IHSG"},{proName:"FX_IDC:USDIDR",title:"USD/IDR"},{proName:"OANDA:XAUUSD",title:"Emas"},{proName:"TVC:USOIL",title:"Minyak"},{proName:"BINANCE:BTCUSDT",title:"BTC"}]});
+function renderMarketTape(){
+ mount($("tape"),"ticker-tape",{...base,locale:LANG,displayMode:"compact",showSymbolLogo:false,symbols:[{proName:"FOREXCOM:SPXUSD",title:"S&P 500"},{proName:"FOREXCOM:NSXUSD",title:"Nasdaq"},{proName:"TVC:NI225",title:"Nikkei"},{proName:"TVC:HSI",title:"Hang Seng"},{proName:"XETR:DAX",title:"DAX"},{proName:"IDX:COMPOSITE",title:"IHSG"},{proName:"FX_IDC:USDIDR",title:"USD/IDR"},{proName:"OANDA:XAUUSD",title:LANG==="en"?"Gold":"Emas"},{proName:"TVC:USOIL",title:LANG==="en"?"Oil":"Minyak"},{proName:"BINANCE:BTCUSDT",title:"BTC"}]});
+}
+renderMarketTape();
 
 // ===== Push notifikasi (Firebase Cloud Messaging) & alert harga =====
 // Isi konfigurasi Firebase kamu di sini (lihat BACA-SAYA.txt)
@@ -620,10 +766,12 @@ function fb(){return fbp||(fbp=(async()=>{
 })());}
 const uref=f=>f.Fs.doc(f.db,"users",f.auth.currentUser.uid);
 function pushUI(){
- $("push-btn").textContent=PUSH_ON?"🔕 Matikan notifikasi push":"🔔 Aktifkan notifikasi push";
+ const en=LANG==="en";
+ $("push-btn").textContent=PUSH_ON?(en?"🔕 Disable push notifications":"🔕 Matikan notifikasi push"):(en?"🔔 Enable push notifications":"🔔 Aktifkan notifikasi push");
  $("notify-btn").textContent=PUSH_ON?"🔔 PUSH ON":"🔔 PUSH";
- $("push-status").textContent=PUSH_ON?"Push AKTIF di perangkat ini. Notifikasi tetap masuk walau halaman ditutup.":(FB_ON?"Push belum aktif di perangkat ini.":"Firebase belum diisi (lihat BACA-SAYA.txt).");
- $("push-scope").value=safeGet("tg_scope","resmi");
+ $("push-status").textContent=PUSH_ON?(en?"Push notifications are ACTIVE on this device. Notifications can arrive even when the page is closed.":"Push AKTIF di perangkat ini. Notifikasi tetap masuk walau halaman ditutup."):(FB_ON?(en?"Push notifications are not enabled on this device.":"Push belum aktif di perangkat ini."):(en?"Firebase is not configured (see README.txt).":"Firebase belum diisi (lihat BACA-SAYA.txt)."));
+ const scope=$("push-scope");scope.value=safeGet("tg_scope","resmi");
+ if(scope.options.length>=3){scope.options[0].textContent=en?"News: official sources only (Fed, ECB, SEC)":"Berita: sumber resmi saja (Fed, ECB, SEC)";scope.options[1].textContent=en?"News: official sources + major media":"Berita: resmi + media besar";scope.options[2].textContent=en?"News: none":"Berita: tidak usah";}
 }
 async function enablePush(){
  if(!FB_ON)return toast("Isi konfigurasi Firebase dulu (lihat BACA-SAYA.txt)");
@@ -643,9 +791,9 @@ async function disablePush(){try{const f=await fb();await f.Fs.setDoc(uref(f),{t
 $("push-btn").onclick=()=>PUSH_ON?disablePush():enablePush();
 $("notify-btn").onclick=()=>show("alert");
 $("push-scope").onchange=async()=>{safeSet("tg_scope",$("push-scope").value);if(PUSH_ON){const f=await fb();await f.Fs.setDoc(uref(f),{scope:$("push-scope").value},{merge:true});toast("Pengaturan berita disimpan");}};
-const RULE={above:"harga ≥ ",below:"harga ≤ ",up_pct:"naik ≥ ",dn_pct:"turun ≥ "};
+const RULE=()=>LANG==="en"?{above:"price ≥ ",below:"price ≤ ",up_pct:"up ≥ ",dn_pct:"down ≥ "}:{above:"harga ≥ ",below:"harga ≤ ",up_pct:"naik ≥ ",dn_pct:"turun ≥ "};
 function drawAlerts(){
- $("al-list").innerHTML=ALERTS.map(a=>`<div class="watch-row"><div><b>${esc(a.sym)}</b> <span class="muted">${RULE[a.type]||""}${esc(a.val)}${String(a.type).endsWith("_pct")?"% hari ini":""}</span><div class="muted">${a.active?"● AKTIF":"✓ TERPICU "+new Date(a.firedAt||0).toLocaleString()}${a.last!=null?" · terakhir "+esc(a.last):""}</div></div><div class="row">${a.active?"":`<button class="small-btn" data-a="on" data-id="${a.id}">Aktifkan lagi</button>`}<button class="small-btn" data-a="del" data-id="${a.id}">Hapus</button></div></div>`).join("")||`<div class="muted">Belum ada alert.</div>`;
+ $("al-list").innerHTML=ALERTS.map(a=>`<div class="watch-row"><div><b>${esc(a.sym)}</b> <span class="muted">${RULE()[a.type]||""}${esc(a.val)}${String(a.type).endsWith("_pct")?(LANG==="en"?"% today":"% hari ini"):""}</span><div class="muted">${a.active?(LANG==="en"?"● ACTIVE":"● AKTIF"):(LANG==="en"?"✓ TRIGGERED ":"✓ TERPICU ")+new Date(a.firedAt||0).toLocaleString()}${a.last!=null?(LANG==="en"?" · last ":" · terakhir ")+esc(a.last):""}</div></div><div class="row">${a.active?"":`<button class="small-btn" data-a="on" data-id="${a.id}">${LANG==="en"?"Reactivate":"Aktifkan lagi"}</button>`}<button class="small-btn" data-a="del" data-id="${a.id}">${LANG==="en"?"Remove":"Hapus"}</button></div></div>`).join("")||`<div class="muted">${LANG==="en"?"No alerts yet.":"Belum ada alert."}</div>`;
 }
 async function listenAlerts(){
  if(!FB_ON)return;const f=await fb();if(alUnsub)alUnsub();
