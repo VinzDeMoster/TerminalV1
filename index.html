@@ -68,10 +68,41 @@ nav{background:#000;border-top:2px solid var(--ac);counter-reset:k}
 #toast{position:fixed;left:50%;bottom:64px;transform:translateX(-50%) translateY(16px);background:#000;border:1px solid var(--ac);color:var(--ac);padding:8px 12px;opacity:0;pointer-events:none;transition:.2s;z-index:9;max-width:90vw;text-align:center}
 #toast.on{opacity:1;transform:translateX(-50%)}
 html{overscroll-behavior-y:none}
+
+/* Header dirapikan agar elemen tidak bertumpuk pada layar ponsel */
+header{display:flex;flex-direction:column;align-items:stretch;gap:7px;padding:calc(8px + env(safe-area-inset-top)) 12px 8px}
+.header-brand{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0}
+.header-brand .logo{font-size:14px}
+.header-actions{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;align-items:center;gap:7px;min-width:0}
+#cmd{min-width:0;width:100%;height:34px}
+#cmd input{font-size:12px}
+#st{max-width:58%;font-size:11px;line-height:1.35}
+#language,#quick-news,#lock{min-height:34px;white-space:nowrap}
+.warning-overlay{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.82)}
+.warning-overlay[hidden]{display:none}
+.warning-box{position:relative;width:min(520px,100%);max-height:85dvh;overflow:auto;background:#090909;border:1px solid var(--ac);box-shadow:0 12px 45px #000;padding:24px 20px 18px}
+.warning-box h2{margin:0 38px 14px 0;color:var(--ac);font-size:20px;letter-spacing:.06em;text-transform:uppercase}
+.warning-box p{margin:0 0 12px;color:var(--fg);font-size:13px;line-height:1.65}
+.warning-box #warning-extra{color:var(--mut);font-size:12px}
+.warning-close{position:absolute;right:10px;top:8px;width:34px;height:34px;border:1px solid var(--bd);background:#151515;color:var(--fg);font-size:25px;line-height:1;cursor:pointer}
+.warning-disable{display:flex;align-items:center;gap:8px;margin-top:18px;padding-top:12px;border-top:1px solid var(--bd);color:var(--mut);font-size:12px}
+.warning-disable input{width:17px;height:17px;accent-color:var(--ac)}
+body.warning-open{overflow:hidden}
+@media(max-width:560px){
+ header{gap:7px;padding-left:9px;padding-right:9px}
+ .header-actions{grid-template-columns:minmax(0,1fr) auto auto auto;gap:5px}
+ #cmd{min-width:0}
+ #cmd span{padding:5px 4px}
+ #cmd input{font-size:11px}
+ #cmd button{padding:0 8px}
+ #st{font-size:10px;max-width:65%}
+ #language,#quick-news,#lock{padding:4px 6px;font-size:11px}
+ .warning-box{padding:22px 16px 16px}
+}
 </style>
 </head>
 <body>
-<header><b class="logo">TG▸TERMINAL</b><form id="cmd" autocomplete="off"><span>&gt;</span><input id="cmdin" placeholder="KODE + ENTER (AAPL, TSE:7203, BTC)" enterkeyhint="go"><button>GO</button></form><span id="st"></span><select id="language" class="small-btn" aria-label="Language"><option value="id">ID</option><option value="en">EN</option></select><button id="quick-news" class="small-btn" type="button">BERITA</button><button id="lock" type="button" aria-label="Kunci halaman"></button></header>
+<header><div class="header-brand"><b class="logo">TG▸TERMINAL</b><span id="st"></span></div><div class="header-actions"><form id="cmd" autocomplete="off"><span>&gt;</span><input id="cmdin" placeholder="KODE + ENTER (AAPL, TSE:7203, BTC)" enterkeyhint="go"><button>GO</button></form><select id="language" class="small-btn" aria-label="Language"><option value="id">ID</option><option value="en">EN</option></select><button id="quick-news" class="small-btn" type="button">BERITA</button><button id="lock" type="button" aria-label="Kunci halaman"></button></div></header>
 <div id="tape"></div>
 <div class="chips" id="chips"></div>
 <div id="view">
@@ -122,12 +153,32 @@ html{overscroll-behavior-y:none}
   <section class="pane" id="p-watch"><div class="panel"><div class="sub" style="padding-left:0">WATCHLIST / FAVORIT</div><p class="muted">Cari nama perusahaan atau kode saham. Pilih hasil pencarian untuk menambahkannya. Kamu juga bisa memasukkan simbol TradingView lengkap.</p><div class="row"><input class="field" id="watch-search" placeholder="Cari kode/nama, mis. BBCA atau Apple" autocomplete="off"><button class="action" id="watch-search-btn" type="button">Cari</button></div><div id="watch-suggestions" class="card" style="display:none"></div><form class="row" id="watch-form" style="margin-top:8px"><input class="field" id="watch-symbol" placeholder="Atau simbol lengkap: IDX:BBCA" maxlength="40" required><button class="action primary" type="submit">＋ Tambah</button></form><div class="statusline" id="watch-status"></div><div id="watch-items" class="card"></div><div class="sub">KUTIPAN WATCHLIST</div><div id="watch-quotes" style="height:460px"></div></div></section>
   <aside id="side"><div class="sub">NH · BERITA TERBARU</div><div id="side-list"></div></aside>
 </div>
-<p class="note">Data harga dari TradingView (sebagian bursa tertunda). Berita dikurasi dari penerbit tepercaya, tetapi bukan pemeriksaan fakta independen. Jam mengikuti zona waktu dan sesi reguler masing-masing bursa; kalender libur khusus perlu dikonfirmasi di situs resmi bursa. Bukan saran investasi.</p>
+
+<div id="warning-modal" class="warning-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="warning-title">
+  <div class="warning-box">
+    <button id="warning-close" class="warning-close" type="button" aria-label="Tutup peringatan">×</button>
+    <h2 id="warning-title">Peringatan</h2>
+    <p id="warning-message">Data harga dari TradingView (sebagian bursa tertunda). Berita dikurasi dari penerbit tepercaya, tetapi bukan pemeriksaan fakta independen. Jam mengikuti zona waktu dan sesi reguler masing-masing bursa; kalender libur khusus perlu dikonfirmasi di situs resmi bursa. Bukan saran investasi.</p>
+    <p id="warning-extra">Informasi di website ini bersifat umum dan dapat berubah. Periksa kembali data serta sumber resmi sebelum mengambil keputusan.</p>
+    <label class="warning-disable"><input id="warning-disable" type="checkbox"> <span id="warning-disable-label">Jangan tampilkan peringatan ini lagi</span></label>
+  </div>
+</div>
 <div id="toast"></div>
 <nav id="nav"></nav>
 
 <script>
 const $ = id => document.getElementById(id);
+const WARNING_TEXT_ID="Data harga dari TradingView (sebagian bursa tertunda). Berita dikurasi dari penerbit tepercaya, tetapi bukan pemeriksaan fakta independen. Jam mengikuti zona waktu dan sesi reguler masing-masing bursa; kalender libur khusus perlu dikonfirmasi di situs resmi bursa. Bukan saran investasi.";
+function closeWarning(){ $("warning-modal").hidden=true;document.body.classList.remove("warning-open"); }
+function openWarning(){
+ let disabled=false;try{disabled=localStorage.getItem("tg_warning_disabled")==="1"}catch(e){}
+ if(!disabled){$("warning-modal").hidden=false;document.body.classList.add("warning-open");}
+}
+$("warning-close").addEventListener("click",closeWarning);
+$("warning-disable").addEventListener("change",e=>{try{localStorage.setItem("tg_warning_disabled",e.target.checked?"1":"0")}catch(err){}});
+$("warning-modal").addEventListener("click",e=>{if(e.target===$("warning-modal"))closeWarning();});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("warning-modal").hidden)closeWarning();});
+
 function safeLang(){try{return localStorage.getItem("tg_lang")==="en"?"en":"id"}catch(e){return "id"}}
 let LANG=safeLang();
 const base = {colorTheme:"dark", locale:LANG, isTransparent:true, width:"100%", height:"100%"};
@@ -528,6 +579,10 @@ const COUNTRY_EN={Amerika:"United States",Kanada:"Canada",Inggris:"United Kingdo
 function tr(k){if(LANG==="en")return DICT.en[k]||k;return ID_EXTRA[k]||Object.entries(DICT.en).find(([id,en])=>en===k)?.[0]||k;}
 function applyLanguage(){
  document.documentElement.lang=LANG;document.title=LANG==="en"?"Global Market Terminal":"Terminal Pasar Global";
+ $("warning-title").textContent=LANG==="en"?"Warning":"Peringatan";
+ $("warning-message").textContent=LANG==="en"?"Prices from TradingView (some exchanges are delayed). News is curated from trusted publishers, but is not independently fact-checked. Hours follow each exchange's local time zone and regular session; special holiday calendars should be confirmed on the exchange's official website. This is not investment advice.":WARNING_TEXT_ID;
+ $("warning-extra").textContent=LANG==="en"?"Information on this website is general and may change. Recheck data and official sources before making decisions.":"Informasi di website ini bersifat umum dan dapat berubah. Periksa kembali data serta sumber resmi sebelum mengambil keputusan.";
+ $("warning-disable-label").textContent=LANG==="en"?"Do not show this warning again":"Jangan tampilkan peringatan ini lagi";
  $("quick-news").textContent=LANG==="en"?"NEWS":"BERITA";$("nav").innerHTML=TABS.map(([k,l])=>`<button data-k="${k}" class="${tab===k?"on":""}">${tr(l)}</button>`).join("");
  $("chips").innerHTML=ALL.map(m=>`<button data-m="${m.k}" class="${m.k===cur.k?"on":""}">${m.f} ${LANG==="en"?(COUNTRY_EN[m.n]||m.n):m.n}</button>`).join("");
  const categoryNames={world:"Seluruh dunia",business:"Bisnis & pasar",technology:"Teknologi",economy:"Ekonomi",asia:"Asia",europe:"Eropa",americas:"Amerika",africa:"Afrika & Timur Tengah"};if($("news-category"))Array.from($("news-category").options).forEach(o=>o.textContent=tr(categoryNames[o.value]||o.textContent));
@@ -611,7 +666,7 @@ lockUI();pushUI();
 
 // Simpan tab dan pulihkan setelah refresh. Refresh tidak bisa dicegah sepenuhnya oleh browser.
 const savedTab=(()=>{try{return localStorage.getItem("tg_tab")}catch(e){return null}})();
-drawChips();applyLanguage();show(TABS.some(x=>x[0]===savedTab)?savedTab:"pasar");tick();
+drawChips();applyLanguage();show(TABS.some(x=>x[0]===savedTab)?savedTab:"pasar");tick();openWarning();
 // Ambil berita sejak awal agar menu Berita sudah berisi artikel saat pertama kali dibuka.
 loadNews(false);
 setInterval(()=>{tick();if(tab==="jam")renderWorldClocks();applyLanguage();},30000);
