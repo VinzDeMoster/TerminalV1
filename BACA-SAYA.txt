@@ -1,0 +1,31 @@
+TERMINAL PASAR GLOBAL: push notifikasi + alert harga
+
+Tanpa langkah ini, website tetap jalan normal; hanya push dan alert yang belum aktif.
+
+1. console.firebase.google.com > Create project (paket gratis Spark sudah cukup).
+2. Project settings > Your apps > tambah aplikasi Web > salin firebaseConfig.
+   Buka index.html, cari "ISI_DI_SINI", ganti isi const FB (apiKey, authDomain, projectId, messagingSenderId, appId).
+3. Build > Authentication > Sign-in method > aktifkan "Anonymous".
+4. Build > Firestore Database > Create database. Tab Rules: tempel isi firestore.rules > Publish.
+5. Project settings > Cloud Messaging > Web Push certificates > Generate key pair.
+   Salin "Key pair" ke FB.vapid di index.html.
+6. Project settings > Service accounts > Generate new private key (file JSON).
+   Di GitHub repo: Settings > Secrets and variables > Actions > New repository secret:
+     FIREBASE_SERVICE_ACCOUNT = isi file JSON tadi (seluruhnya)
+     APP_URL                  = alamat websitemu, mis. https://USER.github.io/REPO/
+   JANGAN taruh file JSON di repo atau index.html.
+7. Upload SEMUA isi folder ini ke repo (termasuk folder notifier dan .github/workflows/notifier.yml).
+   Jika upload lewat HP tidak membawa folder .github: GitHub > Add file > Create new file,
+   namai ".github/workflows/notifier.yml" lalu tempel isinya.
+8. Tab Actions > "notifier" > Run workflow untuk mencoba. Setelah itu jalan sendiri tiap 5 menit.
+9. Buka website lewat https di Chrome HP > menu "Alert" > "Aktifkan notifikasi push" > Izinkan.
+   iPhone: Bagikan > Tambah ke Layar Utama dulu (iOS 16.4+), buka dari ikon itu, baru aktifkan.
+
+Catatan penting
+- Server mengecek tiap ~5 menit (GitHub Actions sering telat 5-15 menit), jadi bukan realtime per detik.
+- Untuk lebih cepat (tiap 60 detik): di Termux/VPS, jalankan
+    cd notifier && npm install && FIREBASE_SERVICE_ACCOUNT="$(cat kunci.json)" APP_URL=https://... node notifier.mjs --loop
+- Repo publik: workflow terjadwal dimatikan GitHub bila 60 hari tanpa aktivitas; nyalakan lagi di tab Actions.
+- Harga alert dari Yahoo Finance (bisa tertunda). Simbol sama seperti TradingView (NASDAQ:AAPL, TSE:7203,
+  BINANCE:BTCUSDT, FX:EURUSD). Simbol biasa tanpa bursa dianggap simbol Yahoo (mis. GC=F, ^GSPC).
+- Alert sekali jalan: setelah terpicu jadi nonaktif; ketuk "Aktifkan lagi" untuk memasangnya ulang.

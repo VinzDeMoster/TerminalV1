@@ -1,0 +1,620 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Terminal Pasar Global</title>
+<style>
+:root{--bg:#07090c;--card:#10151b;--bd:#212b36;--fg:#e8eef5;--mut:#8593a3;--ac:#ffb000;--up:#2ecc8f;--dn:#ff5c6c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.4 ui-monospace,Menlo,Consolas,monospace;display:flex;flex-direction:column;height:100dvh}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top)) 14px 4px}
+header b{color:var(--ac);letter-spacing:.08em}header .small-btn{font:inherit;font-size:11px;white-space:nowrap}
+#st{font-size:12px;color:var(--mut);text-align:right}#st i{font-style:normal;font-weight:700}.buka{color:var(--up)}.tutup{color:var(--dn)}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:4px 12px 8px;flex:none;scrollbar-width:none}
+.chips button{flex:none;padding:7px 12px;border-radius:99px;border:1px solid var(--bd);background:var(--card);color:var(--fg);font:inherit;font-size:13px}
+.chips button.on{background:var(--ac);color:#111;border-color:var(--ac);font-weight:700}
+#view{flex:1;min-height:0;position:relative;border-top:1px solid var(--bd)}
+.pane{position:absolute;inset:0;display:none;overflow:auto}.pane.on{display:block}
+.w{height:520px}.fill .w{height:100%}
+.sub{padding:12px 14px 4px;color:var(--ac);font-size:12px;letter-spacing:.06em}
+.sub a{color:var(--mut);float:right;text-decoration:none}
+.bar{display:flex;gap:8px;padding:8px}
+.bar input{flex:1;padding:10px;border-radius:6px;border:1px solid var(--bd);background:var(--card);color:var(--fg);font:inherit;text-transform:uppercase}
+.bar button{padding:10px 16px;border:0;border-radius:6px;background:var(--ac);color:#111;font:inherit;font-weight:700}
+.note{margin:0;padding:5px 14px;color:var(--mut);font-size:11px}
+nav{display:flex;flex:none;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;border-top:1px solid var(--bd);background:var(--card);padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;padding:13px 0;background:none;border:0;color:var(--mut);font:inherit;font-size:11.5px}
+nav button.on{color:var(--ac);box-shadow:inset 0 2px 0 var(--ac)}
+
+#nav{overflow-x:auto;scrollbar-width:none}#nav button{min-width:82px;white-space:nowrap}
+.panel{padding:12px;max-width:1100px;margin:auto}.card{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:12px;margin:8px 0}.muted{color:var(--mut);font-size:12px}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>*{min-width:0}.action{border:1px solid var(--bd);background:#18212b;color:var(--fg);border-radius:7px;padding:9px 12px;font:inherit}.action.primary{background:var(--ac);color:#111;border-color:var(--ac);font-weight:700}.field{padding:10px;border:1px solid var(--bd);border-radius:7px;background:#080c11;color:var(--fg);font:inherit;min-width:0;flex:1}.market-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px}.market-card{background:var(--card);border:1px solid var(--bd);border-radius:9px;padding:12px}.market-card strong{font-size:14px}.market-card .time{font-size:19px;margin:7px 0}.badge{display:inline-block;padding:3px 8px;border-radius:99px;font-size:11px;font-weight:bold}.badge.open{background:#123b2d;color:var(--up)}.badge.closed{background:#421c24;color:var(--dn)}.news-item{border-bottom:1px solid var(--bd);padding:12px 0}.news-item:last-child{border:0}.news-item a{color:var(--fg);font-weight:700;text-decoration:none}.news-item a:active{color:var(--ac)}.news-meta{color:var(--mut);font-size:11px;margin:5px 0}.news-desc{color:#c2ccd7;font-size:12px;line-height:1.5}.watch-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--bd)}.watch-row:last-child{border:0}.small-btn{padding:6px 9px;border:1px solid var(--bd);background:#18212b;color:var(--fg);border-radius:6px}.statusline{color:var(--mut);font-size:12px;margin:8px 0}#notify-btn{padding:5px 8px;font-size:10px;white-space:nowrap;flex:none}#language{background:#18212b;color:var(--fg);border:1px solid var(--bd);border-radius:5px;padding:4px}
+@media(max-width:560px){#nav button{min-width:76px;font-size:10px}.panel{padding:9px}.market-grid{grid-template-columns:1fr 1fr}.market-card{padding:9px}.market-card .time{font-size:16px}}
+
+
+/* ===== Skin terminal gaya Bloomberg ===== */
+:root{--bg:#000;--card:#0b0b0b;--bd:#262626;--fg:#e8e8e8;--mut:#8a8a8a;--ac:#ff9f1a;--up:#00d26a;--dn:#ff4040;--blue:#4da3ff}
+*{border-radius:0!important}
+body{font:12.5px/1.35 ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;background:#000}
+header{background:#000;border-bottom:2px solid var(--ac);flex-wrap:wrap;gap:6px 8px;padding:calc(6px + env(safe-area-inset-top)) 10px 6px}
+header .logo{background:var(--ac);color:#000;padding:2px 8px;font-weight:800;letter-spacing:.04em;white-space:nowrap}
+#cmd{display:flex;flex:1;min-width:150px;border:1px solid var(--ac);background:#0a0600}
+#cmd span{color:var(--ac);padding:5px 6px}
+#cmd input{flex:1;min-width:0;background:none;border:0;color:var(--ac);font:inherit;outline:0;text-transform:uppercase;padding:5px 2px}
+#cmd button{background:var(--ac);color:#000;border:0;font:inherit;font-weight:800;padding:0 10px}
+#st{font-size:11px;color:var(--mut);text-align:right;line-height:1.2}
+header select,header .small-btn,#lock{background:#000;color:var(--ac);border:1px solid var(--bd);font:inherit;padding:4px 7px}
+#tape{height:46px;flex:none;border-bottom:1px solid var(--bd)}
+.chips{padding:5px 8px;gap:4px;border-bottom:1px solid var(--bd)}
+.chips button{border:1px solid var(--bd);background:#000;color:var(--mut);padding:4px 9px;font-size:12px;text-transform:uppercase}
+.chips button.on{background:var(--ac);color:#000;border-color:var(--ac)}
+#view{border-top:0}
+.sub{background:#1a1000;color:var(--ac);border-bottom:1px solid #3a2600;padding:3px 10px!important;font-weight:700;text-transform:uppercase;letter-spacing:.05em;font-size:11px}
+.card,.market-card{background:#050505;border:1px solid var(--bd)}
+.field,.action,.small-btn{background:#000;border:1px solid var(--bd);color:var(--fg);font:inherit}
+.action.primary{background:var(--ac);color:#000;border-color:var(--ac);font-weight:800}
+nav{background:#000;border-top:2px solid var(--ac);counter-reset:k}
+#nav button{counter-increment:k;color:var(--mut);text-transform:uppercase;font-size:11px;border-right:1px solid #1a1a1a}
+#nav button::before{content:counter(k) " ";color:var(--ac)}
+#nav button.on{background:var(--ac);color:#000;box-shadow:none}#nav button.on::before{color:#000}
+.tb{display:flex;gap:6px;padding:6px 8px;position:sticky;top:0;background:#000;z-index:2;border-bottom:1px solid var(--bd)}
+.tb .field{flex:1;min-width:0}.tb .action{flex:none;padding:6px 10px}
+.nr{display:grid;grid-template-columns:46px 1fr;gap:8px;padding:6px 10px;border-bottom:1px solid #161616;text-decoration:none;color:var(--fg)}
+.nr:active,.nr:hover{background:#140d00}
+.nr .t{color:var(--ac)}.nr.new .t::before{content:"●";color:var(--dn);margin-right:2px}
+.nr .h{display:block;font-weight:600}.nr .s{display:block;color:var(--mut);font-size:11px;margin-top:1px}.nr .s b{color:var(--blue);font-weight:600}
+#side{display:none;position:absolute;top:0;right:0;bottom:0;width:340px;overflow:auto;border-left:1px solid var(--ac);background:#000}
+@media(min-width:1000px){#side{display:block}.pane{right:340px!important}}
+#toast{position:fixed;left:50%;bottom:64px;transform:translateX(-50%) translateY(16px);background:#000;border:1px solid var(--ac);color:var(--ac);padding:8px 12px;opacity:0;pointer-events:none;transition:.2s;z-index:9;max-width:90vw;text-align:center}
+#toast.on{opacity:1;transform:translateX(-50%)}
+html{overscroll-behavior-y:none}
+</style>
+</head>
+<body>
+<header><b class="logo">TG▸TERMINAL</b><form id="cmd" autocomplete="off"><span>&gt;</span><input id="cmdin" placeholder="KODE + ENTER (AAPL, TSE:7203, BTC)" enterkeyhint="go"><button>GO</button></form><span id="st"></span><select id="language" class="small-btn" aria-label="Language"><option value="id">ID</option><option value="en">EN</option></select><button id="quick-news" class="small-btn" type="button">BERITA</button><button id="lock" type="button" aria-label="Kunci halaman"></button></header>
+<div id="tape"></div>
+<div class="chips" id="chips"></div>
+<div id="view">
+  <section class="pane fill on" id="p-pasar"><div class="w" id="w-pasar"></div></section>
+  <section class="pane" id="p-saring">
+    <div class="chips" id="fchips"></div>
+    <div class="w" id="w-saring" style="height:calc(100% - 50px)"></div>
+  </section>
+  <section class="pane" id="p-sektor">
+    <div class="sub" id="sub-sek1">PETA SEKTOR NEGARA INI</div><div class="w" id="w-sek1"></div>
+    <div class="sub">SEKTOR DUNIA (ETF SEKTOR AS &amp; GLOBAL)</div><div class="w" id="w-sek2" style="height:560px"></div>
+  </section>
+  <section class="pane" id="p-dividen">
+    <div class="sub" id="sub-div1">SAHAM DIVIDEN TERTINGGI <a id="lnk" target="_blank" rel="noopener">buka di TradingView ↗</a></div>
+    <div class="w" id="w-div1"></div>
+    <div class="sub">ETF DIVIDEN &amp; PENDAPATAN TERBAIK (klik judul kolom untuk mengurutkan)</div>
+    <div class="w" id="w-div2" style="height:560px"></div>
+  </section>
+  <section class="pane" id="p-etf">
+    <div class="sub">PETA ETF AS (BERDASARKAN KELAS ASET)</div><div class="w" id="w-etf1"></div>
+    <div class="sub">DAFTAR ETF</div><div class="w" id="w-etf2" style="height:620px"></div>
+  </section>
+  <section class="pane" id="p-chart">
+    <div class="bar"><input id="kode" placeholder="Kode, mis. AAPL / TSE:7203 / SPY"><button id="cari">Buka</button></div>
+    <div class="w" id="w-chart" style="height:calc(100% - 58px)"></div>
+  </section>
+  <section class="pane" id="p-jam"><div class="panel"><div class="sub">JAM OPERASIONAL BURSA DUNIA</div><p class="muted">Jam lokal setiap bursa, termasuk jam buka/tutup dan sesi. Akhir pekan terdeteksi otomatis; hari libur nasional/bursa khusus perlu dicek pada kalender resmi karena belum ada feed kalender libur terhubung.</p><div id="world-clocks" class="market-grid"></div></div></section>
+  <section class="pane" id="p-berita">
+    <div class="tb"><select class="field" id="news-category"><option value="world">Seluruh dunia</option><option value="business">Bisnis & pasar</option><option value="technology">Teknologi</option><option value="economy">Ekonomi</option><option value="asia">Asia</option><option value="europe">Eropa</option><option value="americas">Amerika</option><option value="africa">Afrika & Timur Tengah</option></select><button class="action" id="news-refresh" title="Muat ulang">↻</button><button class="action primary" id="notify-btn">🔔 PUSH</button></div>
+    <div class="statusline" id="news-status" style="padding:3px 10px">Menyiapkan berita…</div>
+    <div id="news-list"></div>
+  </section>
+  <section class="pane" id="p-alert"><div class="panel">
+    <div class="sub">NOTIFIKASI PUSH · JALAN WALAU HALAMAN DITUTUP</div>
+    <div class="card"><div class="statusline" id="push-status"></div>
+      <div class="row"><button class="action primary" id="push-btn" type="button">🔔 Aktifkan notifikasi push</button>
+      <select class="field" id="push-scope"><option value="resmi">Berita: sumber resmi saja (Fed, ECB, SEC)</option><option value="semua">Berita: resmi + media besar</option><option value="mati">Berita: tidak usah</option></select></div></div>
+    <div class="sub">ALERT HARGA / PERGERAKAN (SAHAM, ETF, INDEKS, KRIPTO, FOREX)</div>
+    <form id="al-form" class="row"><input class="field" id="al-sym" placeholder="Simbol: NASDAQ:AAPL, TSE:7203, BINANCE:BTCUSDT, FX:EURUSD" required>
+      <select class="field" id="al-type"><option value="above">Harga naik ke ≥</option><option value="below">Harga turun ke ≤</option><option value="up_pct">Naik ≥ % hari ini</option><option value="dn_pct">Turun ≥ % hari ini</option></select>
+      <input class="field" id="al-val" type="number" step="any" min="0" placeholder="Nilai" required style="max-width:120px"><button class="action primary">＋ Pasang</button></form>
+    <div class="statusline" id="al-status"></div><div id="al-list" class="card"></div>
+    <p class="muted">Server mengecek berita dan harga tiap beberapa menit (bukan per detik), jadi notifikasi bisa terlambat 5–15 menit. Data harga dari Yahoo Finance dan bisa tertunda. Bukan saran investasi.</p>
+  </div></section>
+  <section class="pane" id="p-kurs"><div class="panel"><div class="sub" style="padding-left:0">KURS MATA UANG DUNIA</div><p class="muted" id="fx-note">Pilih USD, EUR, GBP, IDR, atau mata uang lain sebagai acuan. Menampilkan kurs referensi terbaru yang tersedia dari berbagai mata uang dunia; bukan harga jual/beli bank atau money changer.</p><div class="row"><label class="muted" for="fx-base">Mata uang dasar</label><select id="fx-base" class="field" style="max-width:220px"><option value="USD" selected>USD — US Dollar</option></select><input class="field" id="fx-filter" placeholder="Cari kode/nama mata uang" style="min-width:130px"><button class="action" id="fx-refresh">Perbarui</button></div><div class="statusline" id="fx-status">Memuat kurs…</div><div id="fx-list"></div></div></section>
+  <section class="pane" id="p-harga"><div class="panel"><div class="sub" style="padding-left:0">HARGA PER UNIT ASET</div><p class="muted" id="asset-note">Cari simbol saham, ETF, reksa dana yang terdaftar di bursa, indeks, komoditas, forex, atau kripto untuk melihat harga satu unit/lembar terbaru yang tersedia.</p><div class="row"><input class="field" id="asset-symbol" placeholder="Contoh: NASDAQ:AAPL, AMEX:VOO, IDX:BBCA" autocomplete="off"><button class="action primary" id="asset-search">Lihat harga</button></div><div class="row" style="margin-top:8px"><button class="small-btn asset-pick" data-symbol="NASDAQ:AAPL">AAPL</button><button class="small-btn asset-pick" data-symbol="AMEX:VOO">VOO</button><button class="small-btn asset-pick" data-symbol="AMEX:SPY">SPY</button><button class="small-btn asset-pick" data-symbol="IDX:BBCA">BBCA</button><button class="small-btn asset-pick" data-symbol="BINANCE:BTCUSDT">BTC</button><button class="small-btn asset-pick" data-symbol="OANDA:XAUUSD">Emas</button></div><div class="statusline" id="asset-status">Masukkan simbol aset untuk melihat harga per unit.</div><div id="asset-info" style="min-height:220px"></div><p class="muted">Harga mengikuti data dari TradingView dan dapat tertunda tergantung bursa serta jenis aset. Harga satu unit/lembar tidak termasuk biaya transaksi, pajak, spread, atau kurs konversi. Ini informasi pasar, bukan ajakan membeli.</p></div></section>
+  <section class="pane" id="p-owners"><div class="panel"><div class="sub" style="padding-left:0">INFORMASI PERUSAHAAN & PEMILIK</div><p class="muted">Cari perusahaan untuk melihat organisasi induk/pemilik yang tercatat, pendiri, CEO, dan lokasi kantor pusat jika tersedia.</p><div class="row"><input class="field" id="owner-search" placeholder="Nama perusahaan, mis. Microsoft atau Toyota" autocomplete="off"><button class="action primary" id="owner-search-btn" type="button">Cari</button></div><div id="owner-status" class="statusline"></div><div id="owner-results"></div><p class="muted">Data bersumber dari Wikidata dan dapat tidak lengkap atau tertinggal. CEO/pendiri bukan otomatis pemilik saham. Pemegang saham utama tidak selalu dipublikasikan; periksa laporan tahunan dan keterbukaan resmi perusahaan.</p></div></section>
+  <section class="pane" id="p-watch"><div class="panel"><div class="sub" style="padding-left:0">WATCHLIST / FAVORIT</div><p class="muted">Cari nama perusahaan atau kode saham. Pilih hasil pencarian untuk menambahkannya. Kamu juga bisa memasukkan simbol TradingView lengkap.</p><div class="row"><input class="field" id="watch-search" placeholder="Cari kode/nama, mis. BBCA atau Apple" autocomplete="off"><button class="action" id="watch-search-btn" type="button">Cari</button></div><div id="watch-suggestions" class="card" style="display:none"></div><form class="row" id="watch-form" style="margin-top:8px"><input class="field" id="watch-symbol" placeholder="Atau simbol lengkap: IDX:BBCA" maxlength="40" required><button class="action primary" type="submit">＋ Tambah</button></form><div class="statusline" id="watch-status"></div><div id="watch-items" class="card"></div><div class="sub">KUTIPAN WATCHLIST</div><div id="watch-quotes" style="height:460px"></div></div></section>
+  <aside id="side"><div class="sub">NH · BERITA TERBARU</div><div id="side-list"></div></aside>
+</div>
+<p class="note">Data harga dari TradingView (sebagian bursa tertunda). Berita dikurasi dari penerbit tepercaya, tetapi bukan pemeriksaan fakta independen. Jam mengikuti zona waktu dan sesi reguler masing-masing bursa; kalender libur khusus perlu dikonfirmasi di situs resmi bursa. Bukan saran investasi.</p>
+<div id="toast"></div>
+<nav id="nav"></nav>
+
+<script>
+const $ = id => document.getElementById(id);
+function safeLang(){try{return localStorage.getItem("tg_lang")==="en"?"en":"id"}catch(e){return "id"}}
+let LANG=safeLang();
+const base = {colorTheme:"dark", locale:LANG, isTransparent:true, width:"100%", height:"100%"};
+const grp = (name, l) => ({name, symbols:l.map(([s, d]) => ({name:s, displayName:d || s.split(":").pop()}))});
+const Q = g => ["market-quotes", {...base, isTransparent:false, showSymbolLogo:true, symbolsGroups:g}];
+const N = s => s.split(";").map(x => x.split(","));   // "KODE,Nama;KODE,Nama"
+const T = s => s.split(" ").map(x => [x]);            // "AAA BBB CCC"
+
+// ---- Negara (selain Indonesia): kode, bendera, nama, market screener, heatmap, zona waktu, buka, tutup, indeks, chart awal, slug TradingView
+const C = [
+ ["us","🇺🇸","Amerika","us","SPX500","America/New_York",570,960,"FOREXCOM:SPXUSD,S&P 500;FOREXCOM:NSXUSD,Nasdaq 100;FOREXCOM:DJI,Dow 30","NASDAQ:AAPL","usa"],
+ ["ca","🇨🇦","Kanada","canada","AllCA","America/Toronto",570,960,"TSX:TSX,S&P/TSX","TSX:RY","canada"],
+ ["uk","🇬🇧","Inggris","uk","AllUK","Europe/London",480,990,"FTSE:UKX,FTSE 100","LSE:HSBA","uk"],
+ ["de","🇩🇪","Jerman","germany","AllDE","Europe/Berlin",540,1050,"XETR:DAX,DAX","XETR:SAP","germany"],
+ ["fr","🇫🇷","Prancis","france","AllFR","Europe/Paris",540,1050,"TVC:CAC40,CAC 40","EURONEXT:MC","france"],
+ ["it","🇮🇹","Italia","italy","AllIT","Europe/Rome",540,1050,"TVC:FTMIB,FTSE MIB","MIL:ENEL","italy"],
+ ["se","🇸🇪","Swedia","sweden","AllSE","Europe/Stockholm",540,1050,"OMXSTO:OMXS30,OMXS30","OMXSTO:VOLV_B","sweden"],
+ ["tr","🇹🇷","Turki","turkey","AllTR","Europe/Istanbul",600,1080,"BIST:XU100,BIST 100","BIST:THYAO","turkey"],
+ ["in","🇮🇳","India","india","AllIN","Asia/Kolkata",555,930,"NSE:NIFTY,Nifty 50;BSE:SENSEX,Sensex","NSE:RELIANCE","india"],
+ ["au","🇦🇺","Australia","australia","AllAU","Australia/Sydney",600,960,"ASX:XJO,ASX 200","ASX:BHP","australia"],
+ ["jp","🇯🇵","Jepang","japan","AllJP","Asia/Tokyo",540,930,"TVC:NI225,Nikkei 225","TSE:7203","japan"],
+ ["kr","🇰🇷","Korea Selatan","korea","AllKR","Asia/Seoul",540,930,"KRX:KOSPI,KOSPI","KRX:005930","korea"],
+ ["cn","🇨🇳","China","china","AllCN","Asia/Shanghai",570,900,"SSE:000001,Shanghai Comp.;SZSE:399001,Shenzhen","SSE:600519","china"],
+ ["hk","🇭🇰","Hong Kong","hongkong","AllHK","Asia/Hong_Kong",570,960,"TVC:HSI,Hang Seng","HKEX:700",""],
+ ["tw","🇹🇼","Taiwan","taiwan","AllTW","Asia/Taipei",540,810,"TWSE:TAIEX,TAIEX","TWSE:2330","taiwan"],
+ ["sg","🇸🇬","Singapura","singapore","AllSG","Asia/Singapore",540,1020,"TVC:STI,STI","SGX:D05","singapore"],
+ ["my","🇲🇾","Malaysia","malaysia","AllMY","Asia/Kuala_Lumpur",540,1020,"MYX:FBMKLCI,FBM KLCI","MYX:1155","malaysia"],
+ ["th","🇹🇭","Thailand","thailand","AllTH","Asia/Bangkok",600,990,"SET:SET,SET Index","SET:PTT","thailand"],
+ ["vn","🇻🇳","Vietnam","vietnam","AllVN","Asia/Ho_Chi_Minh",540,900,"HOSE:VNINDEX,VN-Index","HOSE:VCB","vietnam"],
+ ["br","🇧🇷","Brasil","brazil","AllBR","America/Sao_Paulo",600,1020,"BMFBOVESPA:IBOV,Ibovespa","BMFBOVESPA:PETR4","brazil"],
+ ["id","🇮🇩","Indonesia","indonesia","AllID","Asia/Jakarta",540,950,"IDX:COMPOSITE,IHSG;IDX:LQ45,LQ45","IDX:BBCA","indonesia",{sessionsByDay:{Mon:[[540,720],[810,950]],Tue:[[540,720],[810,950]],Wed:[[540,720],[810,950]],Thu:[[540,720],[810,950]],Fri:[[540,690],[840,950]]}}],
+ ["mx","🇲🇽","Meksiko","mexico","AllMX","America/Mexico_City",510,900,"BMV:ME,IPC Mexico","BMV:WALMEX","mexico"],
+ ["ch","🇨🇭","Swiss","switzerland","AllCH","Europe/Zurich",540,1050,"SIX:SMI,SMI","SIX:NESN","switzerland"],
+ ["nl","🇳🇱","Belanda","netherlands","AllNL","Europe/Amsterdam",540,1050,"EURONEXT:AEX,AEX","EURONEXT:ASML","netherlands"],
+ ["es","🇪🇸","Spanyol","spain","AllES","Europe/Madrid",540,1050,"BME:IBC,IBEX 35","BME:SAN","spain"],
+ ["sa","🇸🇦","Arab Saudi","saudiarabia","AllSA","Asia/Riyadh",600,900,"TADAWUL:TASI,Tadawul All Share","TADAWUL:2222","saudiarabia"],
+ ["ae","🇦🇪","Uni Emirat Arab","uae","AllAE","Asia/Dubai",600,840,"ADX:ADI,ADX General","ADX:ADNOCDIST","uae"],
+ ["za","🇿🇦","Afrika Selatan","southafrica","AllZA","Africa/Johannesburg",540,1020,"JSE:JTOPI,FTSE/JSE Top 40","JSE:SOL","southafrica"],
+ ["nz","🇳🇿","Selandia Baru","newzealand","AllNZ","Pacific/Auckland",600,1005,"NZX:NZ50,NZX 50","NZX:FPH","newzealand"],
+ ["ph","🇵🇭","Filipina","philippines","AllPH","Asia/Manila",570,930,"PSE:PSEI,PSEi","PSE:ALI", "philippines",{sessionsByDay:{Mon:[[570,720],[780,930]],Tue:[[570,720],[780,930]],Wed:[[570,720],[780,930]],Thu:[[570,720],[780,930]],Fri:[[570,720],[780,930]]}}]
+].map(([k, f, n, sc, hm, tz, o, c, ix, df, sl, extra]) => ({k, f, n, sc, hm, tz, h:[o, c], ix:N(ix), df, sl, ...(extra||{})}));
+const AS = [
+ {k:"crypto", f:"₿", n:"Kripto", sc:"crypto", a:1, ix:N("BINANCE:BTCUSDT,Bitcoin;BINANCE:ETHUSDT,Ethereum;BINANCE:SOLUSDT,Solana"), df:"BINANCE:BTCUSDT"},
+ {k:"forex", f:"💱", n:"Forex", sc:"forex", a:1, ix:N("FX:EURUSD,EUR/USD;FX:USDJPY,USD/JPY;FX:GBPUSD,GBP/USD"), df:"FX:EURUSD"}
+];
+const ALL = [...C, ...AS];
+
+// ---- Filter "aset yang sedang baik": [nama, screen, kolom]
+const F = [
+ ["Terbesar","most_capitalized","overview"], ["Dividen tinggi","high_dividend","dividends"], ["Naik hari ini","top_gainers","performance"],
+ ["Dekat puncak 52 mgg","above_52wk_high","performance"], ["Tren naik (>SMA50)","outperforming_SMA50","moving_averages"],
+ ["Rekor tertinggi","ath","performance"], ["Volume ramai","volume_leaders","overview"], ["Volume tak biasa","unusual_volume","overview"],
+ ["Valuasi (P/E)","most_capitalized","valuation"], ["Laba & margin","most_capitalized","margins"], ["Turun dalam","top_losers","performance"],
+ ["Oversold","oversold","oscillators"], ["Overbought","overbought","oscillators"], ["Laporan minggu ini","earnings_this_week","income_statement"]
+];
+const OKS = ["general","top_gainers","top_losers","ath","atl","above_52wk_high","below_52wk_low","monthly_high","monthly_low","most_volatile","overbought","oversold","outperforming_SMA50","underperforming_SMA50"];
+const OKC = ["overview","performance","oscillators","moving_averages"];
+
+// ---- Daftar ETF & sektor dunia (kode tanpa bursa = otomatis ke bursa utamanya)
+const SEC_US = N("XLK,Teknologi;XLF,Keuangan;XLE,Energi;XLV,Kesehatan;XLY,Konsumer Siklikal;XLP,Konsumer Primer;XLI,Industri;XLB,Material;XLU,Utilitas;XLRE,Properti;XLC,Komunikasi");
+const SEC_GL = N("IXN,Teknologi Global;IXG,Keuangan Global;IXC,Energi Global;IXJ,Kesehatan Global;RXI,Konsumer Siklikal Global;KXI,Konsumer Primer Global;EXI,Industri Global;MXI,Material Global;JXI,Utilitas Global;IXP,Komunikasi Global;REET,Properti Global");
+const SEKTOR = [grp("Sektor AS (SPDR)", SEC_US), grp("Sektor global (iShares)", SEC_GL),
+  grp("Tema", N("SMH,Semikonduktor;ICLN,Energi Bersih;ARKK,Inovasi;BOTZ,Robotika & AI;HACK,Keamanan Siber;XBI,Bioteknologi;ITA,Pertahanan;KRE,Bank Regional"))];
+const DIV = [grp("Dividen tinggi (AS)", T("SCHD VYM HDV DVY SPYD SDY DGRO VIG")), grp("Pendapatan opsi (yield tinggi)", T("JEPI JEPQ QYLD XYLD")),
+  grp("Dividen internasional", T("VYMI IDV SDIV DEM EDIV")), grp("Obligasi & pendapatan tetap", T("AGG BND LQD HYG TLT")), grp("REIT", T("VNQ XLRE SCHH"))];
+const ETF = [grp("Indeks AS", T("SPY QQQ DIA IWM VTI VOO")), grp("Obligasi", T("TLT IEF SHY AGG BND LQD HYG")),
+  grp("Komoditas", T("GLD SLV USO DBC CPER")), grp("Negara Asia", T("EWJ EWY MCHI FXI EWT INDA VNM EWS EWM THD")),
+  grp("Negara Eropa & lainnya", T("EWG EWU EWQ EWI EWA EWC EWZ TUR")), grp("Pasar berkembang & dunia", T("VT VEU EFA EEM VWO ACWI"))];
+
+let cur = C[0], tab = "pasar", fi = 0, done = {};
+
+function mount(el, name, cfg) {
+  el.innerHTML = "";
+  const box = document.createElement("div"); box.className = "tradingview-widget-container"; box.style.cssText = "height:100%;width:100%";
+  const inner = document.createElement("div"); inner.className = "tradingview-widget-container__widget"; inner.style.cssText = "height:100%;width:100%";
+  const sc = document.createElement("script");
+  sc.src = `https://s3.tradingview.com/external-embedding/embed-widget-${name}.js`; sc.async = true; sc.text = JSON.stringify(cfg);
+  box.append(inner, sc); el.append(box);
+}
+const screener = (el, market, screen, col) => mount(el, "screener", {...base, isTransparent:false, market, showToolbar:true, defaultScreen:screen, defaultColumn:col});
+const chartGo = s => mount($("w-chart"), "advanced-chart", {autosize:true, symbol:s, interval:"D", timezone:"Etc/UTC", theme:"dark",
+  style:"1", locale:LANG, allow_symbol_change:true, support_host:"https://www.tradingview.com"});
+
+function drawF() {
+  $("fchips").innerHTML = F.map((f, i) => `<button data-i="${i}" class="${i === fi ? "on" : ""}">${tr(f[0])}</button>`).join("");
+}
+const R = {
+  pasar: () => mount($("w-pasar"), "market-overview", {...base, dateRange:"1D", showChart:true, showSymbolLogo:true, tabs:[
+    {title:LANG==="en"?(COUNTRY_EN[cur.n]||cur.n):cur.n, originalTitle:"Indices", symbols:cur.ix.map(([s, d]) => ({s, d}))},
+    {title:"Global", originalTitle:"Global", symbols:[{s:"FOREXCOM:SPXUSD",d:"S&P 500"},{s:"FOREXCOM:NSXUSD",d:"Nasdaq 100"},{s:"XETR:DAX",d:"DAX"},
+      {s:"FTSE:UKX",d:"FTSE 100"},{s:"TVC:NI225",d:"Nikkei 225"},{s:"TVC:HSI",d:"Hang Seng"},{s:"TVC:DXY",d:"Indeks USD"}]},
+    {title:"Komoditas", originalTitle:"Commodities", symbols:[{s:"OANDA:XAUUSD",d:"Emas"},{s:"OANDA:XAGUSD",d:"Perak"},{s:"TVC:USOIL",d:"Minyak WTI"},{s:"TVC:UKOIL",d:"Minyak Brent"}]},
+    {title:"Kripto", originalTitle:"Crypto", symbols:[{s:"BINANCE:BTCUSDT",d:"Bitcoin"},{s:"BINANCE:ETHUSDT",d:"Ethereum"},{s:"BINANCE:SOLUSDT",d:"Solana"}]},
+    {title:"Forex", originalTitle:"Forex", symbols:[{s:"FX:EURUSD"},{s:"FX:USDJPY"},{s:"FX:GBPUSD"},{s:"FX_IDC:USDIDR"}]}]}),
+  saring: () => {
+    drawF();
+    let [, s, c] = F[fi];
+    if (cur.a) { if (!OKS.includes(s)) s = "general"; if (!OKC.includes(c)) c = "overview"; }
+    screener($("w-saring"), cur.sc, s, c);
+  },
+  sektor: () => {
+    $("w-sek1").style.display = $("sub-sek1").style.display = cur.a ? "none" : "block";
+    if (!cur.a) mount($("w-sek1"), "stock-heatmap", {...base, exchanges:[], dataSource:cur.hm, grouping:"sector", blockSize:"market_cap_basic",
+      blockColor:"change", hasTopBar:true, isDataSetEnabled:true, isZoomEnabled:true, hasSymbolTooltip:true});
+    mount($("w-sek2"), ...Q(SEKTOR));
+  },
+  dividen: () => {
+    $("w-div1").style.display = $("sub-div1").style.display = cur.a ? "none" : "block";
+    if (!cur.a) { screener($("w-div1"), cur.sc, "high_dividend", "dividends");
+      $("lnk").href = cur.sl ? `https://www.tradingview.com/markets/stocks-${cur.sl}/market-movers-high-dividend/` : "https://www.tradingview.com/screener/";
+      $("lnk").style.display = "inline"; }
+    mount($("w-div2"), ...Q(DIV));
+  },
+  etf: () => {
+    mount($("w-etf1"), "etf-heatmap", {...base, dataSource:"AllUSEtf", blockSize:"aum", blockColor:"change", grouping:"asset_class",
+      hasTopBar:true, isDataSetEnabled:true, isZoomEnabled:true, hasSymbolTooltip:true, isMonoSize:false});
+    mount($("w-etf2"), ...Q(ETF));
+  },
+  chart: () => chartGo(cur.df)
+};
+
+const TABS = [["pasar","Pasar"],["berita","Berita"],["alert","Alert"],["kurs","Kurs"],["harga","Harga Aset"],["jam","Jam Global"],["owners","Pemilik"],["watch","Watchlist"],["saring","Saring"],["sektor","Sektor"],["dividen","Dividen"],["etf","ETF"],["chart","Chart"]];
+function show(k) {
+  tab = k;
+  try { localStorage.setItem("tg_tab", k); } catch(e) {}
+  document.querySelectorAll(".pane").forEach(p => p.classList.toggle("on", p.id === "p-" + k));
+  document.querySelectorAll("#nav button").forEach(b => { b.classList.toggle("on", b.dataset.k === k); if(b.dataset.k===k) b.scrollIntoView({block:"nearest",inline:"center",behavior:"smooth"}); });
+  if (!done[k]) { done[k] = 1; if (R[k]) R[k](); else if (k === "jam") renderWorldClocks(); else if (k === "berita") loadNews(false); else if (k === "kurs") loadFx(); else if (k === "harga") loadAssetInfo(); else if (k === "watch") renderWatchlist(); applyLanguage(); }
+}
+$("nav").innerHTML = TABS.map(([k, l]) => `<button data-k="${k}">${l}</button>`).join("");
+$("nav").onclick = e => { const b = e.target.closest("button"); if (b) show(b.dataset.k); };
+$("quick-news").onclick = () => show("berita");
+$("fchips").onclick = e => { const b = e.target.closest("button"); if (b) { fi = +b.dataset.i; R.saring(); } };
+
+function drawChips() {
+  $("chips").innerHTML = ALL.map(m => `<button data-m="${m.k}" class="${m.k === cur.k ? "on" : ""}">${m.f} ${m.n}</button>`).join("");
+  try { localStorage.setItem("tg_market", cur.k); } catch(e) {}
+}
+$("chips").onclick = e => {
+  const b = e.target.closest("button"); if (!b) return;
+  cur = ALL.find(m => m.k === b.dataset.m); done = {etf:done.etf}; drawChips(); show(tab); tick();
+};
+$("cari").onclick = () => {
+  const k = $("kode").value.trim().toUpperCase().replace(/[^A-Z0-9:._-]/g, "");
+  if (k) chartGo(k.includes(":") || cur.k === "us" || cur.a ? k : cur.df.split(":")[0] + ":" + k);
+};
+
+// Status bursa negara terpilih (perkiraan: tanpa jeda siang & hari libur bursa)
+function tick() {
+  if (cur.a) { const x=marketClock(cur); $("st").innerHTML = `${cur.f} ${cur.n}<br><i class="${x.open?"buka":"tutup"}">${cur.k==="crypto"?"24/7":(x.open?"BUKA · 24/5":"TUTUP · 24/5")}</i>`; applyLanguage(); return; }
+  const p = Object.fromEntries(new Intl.DateTimeFormat("en-GB", {timeZone:cur.tz, weekday:"short", hour:"2-digit", minute:"2-digit", hour12:false})
+    .formatToParts(new Date()).map(x => [x.type, x.value]));
+  const m = p.hour * 60 + +p.minute, open = !["Sat","Sun"].includes(p.weekday) && m >= cur.h[0] && m < cur.h[1];
+  $("st").innerHTML = `${cur.f} ${p.hour}:${p.minute} waktu lokal<br>Bursa <i class="${open ? "buka" : "tutup"}">${open ? "BUKA" : "TUTUP"}</i>`;applyLanguage();
+}
+// ---- Penyimpanan sesi ringan: halaman boleh dimuat ulang, pilihan tetap dipulihkan.
+function safeGet(k, fallback){try{const v=localStorage.getItem(k);return v===null?fallback:JSON.parse(v)}catch(e){return fallback}}
+function safeSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+const savedMarket = (()=>{try{return localStorage.getItem("tg_market")}catch(e){return null}})();
+if(savedMarket && ALL.some(x=>x.k===savedMarket)) cur=ALL.find(x=>x.k===savedMarket);
+
+// ---- Jam dunia
+function partsAt(tz, date=new Date()){
+ const parts=new Intl.DateTimeFormat("en-GB",{timeZone:tz,weekday:"short",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false}).formatToParts(date);
+ return Object.fromEntries(parts.map(x=>[x.type,x.value]));
+}
+function fmtClockMinutes(x){return String(Math.floor(x/60)).padStart(2,"0")+":"+String(x%60).padStart(2,"0");}
+const SPLIT_SESSIONS={
+ jp:[[540,690],[750,930]], hk:[[570,720],[780,960]], cn:[[570,690],[780,900]],
+ tw:[[540,810]], my:[[540,750],[870,1020]], th:[[600,750],[870,990]],
+ vn:[[540,690],[780,900]]
+};
+function marketClock(m){
+ if(m.a){
+  if(m.k==="crypto") return {time:"24 jam",date:"Global",open:true,schedule:"24/7",detail:"Pasar kripto umumnya berjalan 24 jam sehari, 7 hari seminggu."};
+  const ny=partsAt("America/New_York"), dow=ny.weekday, mins=Number(ny.hour)*60+Number(ny.minute);
+  const fxOpen=!(dow==="Sat" || (dow==="Sun" && mins<17*60) || (dow==="Fri" && mins>=17*60));
+  return {time:ny.hour+":"+ny.minute+":"+ny.second,date:"Waktu New York",open:fxOpen,schedule:"Minggu 17:00 – Jumat 17:00 (New York)",detail:"Jam forex bersifat umum; tiap broker dan instrumen dapat berbeda."};
+ }
+ const p=partsAt(m.tz), mins=Number(p.hour)*60+Number(p.minute), day=p.weekday;
+ const weekend=["Sat","Sun"].includes(day);
+ let sessions=(m.sessionsByDay&&m.sessionsByDay[day]) || (m.sessions ? m.sessions : (SPLIT_SESSIONS[m.k] ? SPLIT_SESSIONS[m.k] : [m.h]));
+ if(weekend)sessions=[];
+ const active=sessions.find(([a,b])=>mins>=a&&mins<b);
+ const next=sessions.find(([a])=>a>mins);
+ let detail="";
+ if(active){detail="Sesi perdagangan sedang berlangsung.";}
+ else if(next){detail="Sesi berikutnya mulai pukul "+fmtClockMinutes(next[0])+" waktu lokal.";}
+ else if(sessions.length && mins>=sessions[sessions.length-1][1]){detail="Perdagangan hari ini telah selesai.";}
+ else if(weekend){detail="Akhir pekan; bursa reguler tutup.";}
+ else {detail="Di luar jam perdagangan reguler atau sedang jeda sesi.";}
+ const schedule=sessions.length?sessions.map(([a,b])=>fmtClockMinutes(a)+"–"+fmtClockMinutes(b)).join(" · "):(m.sessionsByDay?"Tidak ada sesi hari ini":"—");
+ const first=sessions.length?sessions[0][0]:null,last=sessions.length?sessions[sessions.length-1][1]:null;
+  return {time:p.hour+":"+p.minute+":"+p.second,date:new Intl.DateTimeFormat(LANG==="id"?"id-ID":"en-US",{timeZone:m.tz,dateStyle:"medium"}).format(new Date()),open:!!active,schedule,detail,weekday:day,
+   openAt:first===null?"—":fmtClockMinutes(first),closeAt:last===null?"—":fmtClockMinutes(last),
+   holiday:weekend?"Akhir pekan":(sessions.length?"Kalender hari libur khusus tidak terhubung":"Tidak ada sesi reguler hari ini")};
+}
+function renderWorldClocks(){
+ const host=$("world-clocks"); if(!host)return;
+ const regionOrder=["Asia","Europe","Amerika & Oseania","Afrika & Timur Tengah","Aset 24 jam"];
+ const region=m=>m.a?(m.k==="crypto"?"Aset 24 jam":"Aset 24 jam"):(["Asia/Tokyo","Asia/Seoul","Asia/Shanghai","Asia/Hong_Kong","Asia/Taipei","Asia/Singapore","Asia/Kuala_Lumpur","Asia/Bangkok","Asia/Ho_Chi_Minh","Asia/Kolkata","Asia/Jakarta","Asia/Manila"].includes(m.tz)?"Asia":(["Europe/London","Europe/Berlin","Europe/Paris","Europe/Rome","Europe/Stockholm","Europe/Istanbul","Europe/Zurich","Europe/Amsterdam","Europe/Madrid"].includes(m.tz)?"Europe":(["Africa/Johannesburg","Asia/Riyadh","Asia/Dubai"].includes(m.tz)?"Afrika & Timur Tengah":"Amerika & Oseania")));
+ host.innerHTML=regionOrder.map(r=>{const list=ALL.filter(m=>region(m)===r);if(!list.length)return "";return `<div class="sub" style="grid-column:1/-1;padding-left:0">${r.toUpperCase()}</div>`+list.map(m=>{const x=marketClock(m);return `<div class="market-card"><div class="row" style="justify-content:space-between"><strong>${m.f} ${LANG==="en"?(COUNTRY_EN[m.n]||m.n):m.n}</strong><span class="badge ${x.open?"open":"closed"}">${x.open?"BUKA":"TUTUP"}</span></div><div class="time">${x.time}</div><div class="muted">${x.date} · ${m.tz||"Global"}</div><div class="muted">Jam buka: <strong>${x.openAt||"—"}</strong> · Jam tutup: <strong>${x.closeAt||"—"}</strong></div><div class="muted">Sesi: ${x.schedule}</div><div class="muted">Libur: ${x.holiday||"Periksa kalender resmi bursa"}</div><div class="muted" style="margin-top:5px">${x.detail||""}</div></div>`}).join("")}).join("");
+}
+
+// ---- Watchlist: pencarian kode/nama dari katalog populer + input simbol TradingView
+const SYMBOLS=[
+ ["NASDAQ:AAPL","Apple","Amerika"],["NASDAQ:MSFT","Microsoft","Amerika"],["NASDAQ:NVDA","NVIDIA","Amerika"],["NASDAQ:AMZN","Amazon","Amerika"],["NASDAQ:GOOGL","Alphabet","Amerika"],["NASDAQ:META","Meta Platforms","Amerika"],["NASDAQ:TSLA","Tesla","Amerika"],["NYSE:BRK.B","Berkshire Hathaway","Amerika"],["NYSE:JPM","JPMorgan Chase","Amerika"],["NYSE:KO","Coca-Cola","Amerika"],["NYSE:V","Visa","Amerika"],["NYSE:WMT","Walmart","Amerika"],
+ ["IDX:BBCA","Bank Central Asia","Indonesia"],["IDX:BBRI","Bank Rakyat Indonesia","Indonesia"],["IDX:BMRI","Bank Mandiri","Indonesia"],["IDX:BBNI","Bank Negara Indonesia","Indonesia"],["IDX:TLKM","Telkom Indonesia","Indonesia"],["IDX:ASII","Astra International","Indonesia"],["IDX:ANTM","Aneka Tambang","Indonesia"],["IDX:BRPT","Barito Pacific","Indonesia"],["IDX:ICBP","Indofood CBP","Indonesia"],["IDX:UNVR","Unilever Indonesia","Indonesia"],
+ ["TSE:7203","Toyota Motor","Jepang"],["TSE:6758","Sony Group","Jepang"],["TSE:9984","SoftBank Group","Jepang"],["HKEX:700","Tencent","Hong Kong"],["HKEX:9988","Alibaba","Hong Kong"],["HKEX:3690","Meituan","Hong Kong"],["KRX:005930","Samsung Electronics","Korea Selatan"],["KRX:000660","SK Hynix","Korea Selatan"],["NSE:RELIANCE","Reliance Industries","India"],["NSE:TCS","Tata Consultancy Services","India"],["LSE:HSBA","HSBC","Inggris"],["LSE:AZN","AstraZeneca","Inggris"],["XETR:SAP","SAP","Jerman"],["EURONEXT:ASML","ASML","Belanda"],["ASX:BHP","BHP Group","Australia"],["SGX:D05","DBS Group","Singapura"],
+ ["BINANCE:BTCUSDT","Bitcoin","Kripto"],["BINANCE:ETHUSDT","Ethereum","Kripto"],["FX:EURUSD","EUR/USD","Forex"],["FX:USDJPY","USD/JPY","Forex"]
+];
+let watchlist=safeGet("tg_watchlist",[]);
+function addWatchSymbol(symbol){
+ symbol=String(symbol||"").trim().toUpperCase().replace(/\\s+/g,"");
+ if(!/^[A-Z0-9._-]+:[A-Z0-9._-]+$/.test(symbol)){ $("watch-status").textContent="Format belum sesuai. Contoh: IDX:BBCA atau NASDAQ:AAPL.";return; }
+ if(watchlist.includes(symbol)){ $("watch-status").textContent="Simbol sudah ada di Watchlist.";return; }
+ watchlist.push(symbol);$("watch-symbol").value="";$("watch-search").value="";$("watch-suggestions").style.display="none";
+ $("watch-status").textContent="Berhasil ditambahkan.";renderWatchlist();
+}
+function findWatchSymbols(){
+ const q=$("watch-search").value.trim().toLowerCase(), box=$("watch-suggestions");
+ if(!q){box.style.display="none";return;}
+ const hits=SYMBOLS.filter(x=>x.join(" ").toLowerCase().includes(q)).slice(0,12);
+ box.style.display="block";
+ box.innerHTML=hits.length?hits.map(x=>`<button type="button" class="watch-row" data-symbol="${x[0]}" style="width:100%;text-align:left;background:transparent;color:var(--fg);border:0"><span><strong>${x[0]}</strong><br><span class="muted">${x[1]} · ${x[2]}</span></span><span style="color:var(--ac)">＋</span></button>`).join(""):'<div class="muted">Tidak ditemukan di katalog populer. Coba kode lain atau masukkan BURSA:KODE secara manual.</div>';
+ applyLanguage();
+}
+function renderWatchlist(){
+ const host=$("watch-items");if(!host)return;
+ host.innerHTML=watchlist.length?watchlist.map((s,i)=>`<div class="watch-row"><span><strong>☆ ${s}</strong></span><button class="small-btn" data-remove="${i}" aria-label="Hapus ${s}">Hapus</button></div>`).join(""):'<div class="muted">Watchlist masih kosong. Cari saham di atas untuk mulai menambahkan.</div>';
+ safeSet("tg_watchlist",watchlist);
+ const groups=[{name:"Watchlist",symbols:watchlist.map(s=>({name:s,displayName:s.split(":").pop()}))}];
+ if(watchlist.length)mount($("watch-quotes"),"market-quotes",{...base,isTransparent:false,showSymbolLogo:true,showFloatingTooltip:true,showMarketStatus:true,showVolume:true,show52WeekHighLow:true,symbolsGroups:groups});
+ else $("watch-quotes").innerHTML='<div class="muted" style="padding:12px">Belum ada kutipan untuk ditampilkan.</div>';
+}
+$("watch-search").addEventListener("input",findWatchSymbols);
+$("watch-search-btn").addEventListener("click",findWatchSymbols);
+$("watch-suggestions").addEventListener("click",e=>{const b=e.target.closest("[data-symbol]");if(b)addWatchSymbol(b.dataset.symbol);});
+$("watch-form").addEventListener("submit",e=>{e.preventDefault();addWatchSymbol($("watch-symbol").value);});
+$("watch-items").addEventListener("click",e=>{const b=e.target.closest("[data-remove]");if(!b)return;watchlist.splice(Number(b.dataset.remove),1);renderWatchlist();});
+// ---- Agregasi berita internasional: artikel baru dan kemarin dari berbagai wilayah.
+const RSS_PROXY="https://api.rss2json.com/v1/api.json?rss_url=";
+let seenNews=new Set(safeGet("tg_seen_news",[]));let newsInitialized=false;let newsBusy=false;
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function cleanText(s){const d=document.createElement("div");d.innerHTML=String(s||"");return (d.textContent||"").trim().slice(0,320);}
+const NEWS_TOPICS={
+ world:["world news international latest","global headlines politics diplomacy"],
+ business:["global business stock markets companies finance","world economy trade companies"],
+ technology:["global technology science AI companies","cybersecurity technology industry"],
+ economy:["global economy inflation interest rates central banks","international trade economic outlook"],
+ asia:["Asia Pacific news business markets","East Asia Southeast Asia India news"],
+ europe:["Europe news business markets economy","European Union UK news"],
+ americas:["Americas US Canada Latin America news","North America South America business markets"],
+ africa:["Africa Middle East news business economy","African markets Gulf news"]
+};
+const TRUSTED_SITES="(site:reuters.com OR site:apnews.com OR site:bbc.com OR site:theguardian.com OR site:ft.com OR site:cnbc.com OR site:aljazeera.com OR site:dw.com OR site:nikkei.com OR site:scmp.com OR site:channelnewsasia.com OR site:abc.net.au OR site:france24.com OR site:africanews.com OR site:ansa.it OR site:elpais.com OR site:timesofindia.indiatimes.com OR site:kompas.com OR site:bisnis.com OR site:kontan.co.id)";
+const ID_EXTRA={"Enter an asset ticker first.":"Masukkan kode aset terlebih dahulu.","Rate observation date is shown for each currency.":"Tanggal pengamatan tercantum pada setiap mata uang.","Showing latest available quote for":"Menampilkan kutipan harga terbaru yang tersedia untuk", "Loading worldwide articles…":"Memuat berita seluruh dunia…","Loading company details…":"Memuat detail perusahaan…","Choose the correct company from the results below.":"Pilih perusahaan yang benar dari hasil di bawah.","Loading exchange rates…":"Memuat kurs mata uang…","Unable to load exchange rates":"Gagal memuat kurs","Reference date":"Tanggal referensi","currencies shown":"mata uang ditampilkan","No matching currency":"Mata uang tidak ditemukan","No articles found":"Tidak ada artikel ditemukan untuk kategori ini.","Today":"Hari ini","Yesterday":"Kemarin","Open original source":"Buka sumber asli","articles displayed":"artikel ditampilkan","Updated":"Diperbarui","Articles from international publishers without an app-imposed article count limit. Feeds may be delayed.":"Berita dari penerbit internasional tanpa pemotongan jumlah artikel oleh aplikasi. Feed dapat mengalami keterlambatan.","Unable to load news":"Tidak dapat memuat berita","Notifications on":"Notifikasi aktif","Notifications are not supported":"Browser ini tidak mendukung notifikasi","Notifications enabled while this page is open.":"Notifikasi aktif selama halaman ini terbuka.","Notification permission was not granted.":"Izin notifikasi tidak diberikan.","Searching company database…":"Sedang mencari basis data perusahaan…","No matching company found.":"Perusahaan yang cocok tidak ditemukan.","Not listed in database":"Tidak tercatat dalam basis data","Parent / owner organizations":"Organisasi induk / pemilik","Founders":"Pendiri","CEO":"CEO","Headquarters location":"Lokasi kantor pusat","Country":"Negara","This is public reference data, not a verified real-time shareholder register. A headquarters entry may be a city or region rather than a street address.":"Ini adalah data referensi publik, bukan daftar pemegang saham real-time yang terverifikasi. Lokasi kantor pusat mungkin berupa kota atau wilayah, bukan alamat jalan.","View Wikidata source":"Lihat sumber Wikidata","Result for":"Hasil untuk","Company lookup failed":"Pencarian perusahaan gagal"};
+function feedUrl(query){return `https://news.google.com/rss/search?q=${encodeURIComponent(query+" "+TRUSTED_SITES)}&hl=${LANG==="id"?"id":"en"}&gl=${LANG==="id"?"ID":"US"}&ceid=${LANG==="id"?"ID:id":"US:en"}`;}
+const pd=s=>{if(!s)return null;const d=new Date(/^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d$/.test(s)?s.replace(" ","T")+"Z":s);return isNaN(d)?null:d};
+const hhmm=d=>d.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"});
+const agoTxt=d=>{const m=Math.max(0,Math.round((Date.now()-d)/60000)),en=LANG==="en";return m<1?(en?"just now":"baru saja"):m<60?m+(en?" min ago":" mnt lalu"):m<1440?Math.floor(m/60)+(en?" h ago":" jam lalu"):Math.floor(m/1440)+(en?" d ago":" hr lalu")};
+function newsRow(it){
+ let title=String(it.title||"Untitled"),src=it.author||it.source||"",i=title.lastIndexOf(" - ");
+ if(i>15&&title.length-i<42){if(!src||src==="Publisher")src=title.slice(i+3);title=title.slice(0,i);}
+ const d=pd(it.pubDate),fresh=d&&Date.now()-d<18e5;
+ return `<a class="nr${fresh?" new":""}" href="${esc(it.link||"#")}" target="_blank" rel="noopener noreferrer"><span class="t">${d?hhmm(d):"--:--"}</span><span><span class="h">${esc(title)}</span><span class="s"><b>${esc(src||"Publisher")}</b>${d?" · "+agoTxt(d):""}</span></span></a>`;
+}
+async function loadNews(notifyNew=false){
+ if(newsBusy)return;newsBusy=true;$("news-status").textContent=tr("Loading worldwide articles…");
+ try{
+  const topics=NEWS_TOPICS[$("news-category").value]||NEWS_TOPICS.world;
+  const feeds=await Promise.all(topics.map(async q=>{const r=await fetch(RSS_PROXY+encodeURIComponent(feedUrl(q)),{cache:"no-store"});if(!r.ok)throw new Error("RSS "+r.status);const j=await r.json();if(j.status!=="ok")throw new Error(j.message||"Feed unavailable");return j.items||[];}));
+  const idOf=x=>x.guid||x.link||x.title,dup=new Set();
+  const items=feeds.flat().filter(x=>{const id=idOf(x);if(dup.has(id))return false;dup.add(id);return true;}).sort((a,b)=>(pd(b.pubDate)||0)-(pd(a.pubDate)||0));
+  if(!items.length)throw new Error(tr("No articles found"));
+  $("news-list").innerHTML=items.map(newsRow).join("");$("side-list").innerHTML=items.slice(0,60).map(newsRow).join("");
+  if(!newsInitialized){items.forEach(x=>seenNews.add(idOf(x)));newsInitialized=true;}
+  else if(notifyNew&&!PUSH_ON){items.filter(x=>!seenNews.has(idOf(x))).slice(0,3).forEach(x=>sendNewsNotification({id:idOf(x),title:x.title,source:x.author||x.source,link:x.link}));items.forEach(x=>seenNews.add(idOf(x)));}
+  safeSet("tg_seen_news",[...seenNews].slice(-250));
+  $("news-status").textContent=`${items.length} ${tr("articles displayed")} · ${tr("Updated")} ${new Date().toLocaleTimeString(LANG==="id"?"id-ID":"en-US")}`;
+ }catch(err){$("news-status").textContent=tr("Unable to load news")+": "+err.message;}
+ finally{newsBusy=false;}
+}
+function sendNewsNotification(x){if(!("Notification" in window)||Notification.permission!=="granted")return;try{const n=new Notification("Global news",{body:(x.source?x.source+": ":"")+x.title,tag:x.id});n.onclick=()=>{window.focus();if(x.link)window.open(x.link,"_blank","noopener");};}catch(e){}}
+$("news-refresh").addEventListener("click",()=>loadNews(false));
+$("news-category").addEventListener("change",()=>{newsInitialized=false;loadNews(false);});
+setInterval(()=>{if(document.visibilityState==="visible")loadNews(true);},120000);
+
+// ---- Company directory: Wikidata public structured reference data.
+async function wdSearch(q){
+ const u=new URL("https://www.wikidata.org/w/api.php");
+ Object.entries({action:"wbsearchentities",search:q,language:LANG,format:"json",origin:"*"}).forEach(([k,v])=>u.searchParams.set(k,v));
+ const r=await fetch(u);if(!r.ok)throw Error("Search unavailable");return (await r.json()).search||[];
+}
+async function wdEntity(id){
+ const u=new URL("https://www.wikidata.org/w/api.php");
+ Object.entries({action:"wbgetentities",ids:id,props:"labels|descriptions|claims",languages:LANG+"|en",format:"json",origin:"*"}).forEach(([k,v])=>u.searchParams.set(k,v));
+ const r=await fetch(u);if(!r.ok)throw Error("Entity lookup unavailable");const d=await r.json();return d.entities?.[id];
+}
+async function wdClaimLabels(e,props){
+ const ids=[...new Set(props.flatMap(p=>(e.claims?.[p]||[]).map(x=>x.mainsnak?.datavalue?.value?.id).filter(Boolean)))].slice(0,12);
+ if(!ids.length)return [];
+ const u=new URL("https://www.wikidata.org/w/api.php");
+ Object.entries({action:"wbgetentities",ids:ids.join("|"),props:"labels",languages:LANG+"|en",format:"json",origin:"*"}).forEach(([k,v])=>u.searchParams.set(k,v));
+ const r=await fetch(u);if(!r.ok)throw Error("Label lookup unavailable");const d=await r.json();
+ return ids.map(id=>d.entities?.[id]?.labels?.[LANG]?.value||d.entities?.[id]?.labels?.en?.value||id);
+}
+function renderCompanyChoices(hits){
+ $("owner-results").innerHTML=hits.map(h=>`<button class="watch-row" type="button" data-company="${esc(h.id)}" style="width:100%;text-align:left;background:transparent;color:var(--fg);border:0"><span><strong>${esc(h.label||h.id)}</strong><br><span class="muted">${esc(h.description||"")}</span></span><span style="color:var(--ac)">Pilih ↗</span></button>`).join("");
+ $("owner-results").querySelectorAll("[data-company]").forEach(b=>b.addEventListener("click",()=>showCompany(b.dataset.company)));
+}
+async function showCompany(id){
+ $("owner-status").textContent=tr("Loading company details…");$("owner-results").innerHTML="";
+ try{
+  const e=await wdEntity(id);if(!e)throw Error("Company data unavailable");
+  const [owners,parent,founders,ceos,hqs,countries]=await Promise.all([
+   wdClaimLabels(e,["P127"]),wdClaimLabels(e,["P749"]),wdClaimLabels(e,["P112"]),wdClaimLabels(e,["P169"]),wdClaimLabels(e,["P159"]),wdClaimLabels(e,["P17"])
+  ]);
+  const label=e.labels?.[LANG]?.value||e.labels?.en?.value||id;
+  const desc=e.descriptions?.[LANG]?.value||e.descriptions?.en?.value||"";
+  const row=(name,vals)=>`<div class="watch-row"><strong>${name}</strong><span>${vals.length?vals.map(esc).join(", "):tr("Not listed in database")}</span></div>`;
+  $("owner-results").innerHTML=`<div class="card"><h3>${esc(label)}</h3><p class="muted">${esc(desc)}</p>${row(tr("Parent / owner organizations"),[...owners,...parent])}${row(tr("Founders"),founders)}${row(tr("CEO"),ceos)}${row(tr("Headquarters location"),hqs)}${row(tr("Country"),countries)}<p class="muted">${tr("This is public reference data, not a verified real-time shareholder register. A headquarters entry may be a city or region rather than a street address.")}</p><a href="https://www.wikidata.org/wiki/${encodeURIComponent(id)}" target="_blank" rel="noopener">${tr("View Wikidata source")} ↗</a></div>`;
+  $("owner-status").textContent=tr("Result for")+": "+label;
+ }catch(err){$("owner-status").textContent=tr("Company lookup failed")+": "+err.message;}
+}
+async function searchCompany(){
+ const q=$("owner-search").value.trim();if(!q)return;
+ $("owner-status").textContent=tr("Searching company database…");$("owner-results").innerHTML="";
+ try{const hits=await wdSearch(q);if(!hits.length){$("owner-status").textContent=tr("No matching company found.");return;}
+  renderCompanyChoices(hits.slice(0,10));$("owner-status").textContent=tr("Choose the correct company from the results below.");
+ }catch(err){$("owner-status").textContent=tr("Company lookup failed")+": "+err.message;}
+}
+$("owner-search-btn").addEventListener("click",searchCompany);
+$("owner-search").addEventListener("keydown",e=>{if(e.key==="Enter")searchCompany();});
+
+// ---- Global currency reference rates (Frankfurter API).
+// Rates are the latest published reference rates, generally updated on business days, not live tick-by-tick quotes.
+let fxCurrencies=[],fxRates=[],fxLastLoaded=0;
+function currencyName(code, fallback){
+ try{return new Intl.DisplayNames([LANG==="id"?"id":"en"],{type:"currency"}).of(code)||fallback||code;}catch(e){return fallback||code;}
+}
+function populateFxBases(){
+ const select=$("fx-base"),old=select.value||"USD";
+ if(!Array.isArray(fxCurrencies)||!fxCurrencies.length)return;
+ select.innerHTML=fxCurrencies.slice().sort((a,b)=>a.iso_code.localeCompare(b.iso_code)).map(x=>`<option value="${esc(x.iso_code)}">${esc(x.iso_code)} — ${esc(currencyName(x.iso_code,x.name))}</option>`).join("");
+ select.value=fxCurrencies.some(x=>x.iso_code===old)?old:(fxCurrencies.some(x=>x.iso_code==="USD")?"USD":fxCurrencies[0].iso_code);
+}
+async function loadFx(force=true){
+ if(!force&&fxLastLoaded&&Date.now()-fxLastLoaded<30*60*1000&&fxRates.length){renderFx();return;}
+ $("fx-status").textContent=tr("Loading exchange rates…");$("fx-list").innerHTML="";
+ try{
+  const cr=await fetch("https://api.frankfurter.dev/v2/currencies",{cache:"no-store"});
+  if(!cr.ok)throw Error("Currency list unavailable");
+  fxCurrencies=await cr.json();populateFxBases();
+  const baseCode=$("fx-base").value;
+  const rr=await fetch("https://api.frankfurter.dev/v2/rates?base="+encodeURIComponent(baseCode),{cache:"no-store"});
+  if(!rr.ok)throw Error("Rate service unavailable");
+  fxRates=await rr.json();fxLastLoaded=Date.now();renderFx();
+ }catch(e){$("fx-status").textContent=tr("Unable to load exchange rates")+": "+e.message;}
+}
+function renderFx(){
+ const baseCode=$("fx-base").value,filter=($("fx-filter").value||"").toLowerCase();
+ const names=new Map((Array.isArray(fxCurrencies)?fxCurrencies:[]).map(x=>[x.iso_code,x.name]));
+ const rows=(Array.isArray(fxRates)?fxRates:[]).filter(x=>x.base===baseCode&&x.quote!==baseCode).filter(x=>(x.quote+" "+(names.get(x.quote)||"")+" "+currencyName(x.quote,names.get(x.quote))).toLowerCase().includes(filter)).sort((a,b)=>a.quote.localeCompare(b.quote));
+ const date=fxRates[0]?.date||"—";
+ $("fx-status").textContent=rows.length+" "+tr("currencies shown")+" · "+tr("Base currency")+": "+baseCode+" · "+tr("Rate observation date is shown for each currency.");
+ $("fx-list").innerHTML=rows.map(x=>`<div class="watch-row"><span><strong>${esc(x.quote)}</strong><br><span class="muted">${esc(currencyName(x.quote,names.get(x.quote)))} · ${LANG==="id"?"Tanggal":"Date"}: ${esc(x.date||"—")}</span></span><strong>1 ${esc(baseCode)} = ${Number(x.rate).toLocaleString(LANG==="id"?"id-ID":"en-US",{maximumSignificantDigits:10})} ${esc(x.quote)}</strong></div>`).join("")||`<div class="muted">${tr("No matching currency")}</div>`;
+}
+$("fx-base").addEventListener("change",()=>loadFx(true));$("fx-refresh").addEventListener("click",()=>loadFx(true));$("fx-filter").addEventListener("input",renderFx);
+setInterval(()=>{if(document.visibilityState==="visible"&&tab==="kurs")loadFx(true);},60*60*1000);
+
+// ---- Single-unit asset price lookup using TradingView's symbol-info widget.
+const ASSET_ALIASES={AAPL:"NASDAQ:AAPL",MSFT:"NASDAQ:MSFT",NVDA:"NASDAQ:NVDA",AMZN:"NASDAQ:AMZN",GOOGL:"NASDAQ:GOOGL",VOO:"AMEX:VOO",SPY:"AMEX:SPY",QQQ:"NASDAQ:QQQ",VTI:"AMEX:VTI",VT:"AMEX:VT",SCHD:"AMEX:SCHD",VYM:"AMEX:VYM",VIG:"AMEX:VIG",VNQ:"AMEX:VNQ",BND:"NASDAQ:BND",AGG:"AMEX:AGG",BBCA:"IDX:BBCA",BBRI:"IDX:BBRI",BMRI:"IDX:BMRI",BTC:"BINANCE:BTCUSDT",BTCUSD:"BINANCE:BTCUSDT",ETH:"BINANCE:ETHUSDT",GOLD:"OANDA:XAUUSD",XAUUSD:"OANDA:XAUUSD"};
+function normalizeAssetSymbol(raw){let v=String(raw||"").trim().toUpperCase().replace(/\s+/g,"");if(ASSET_ALIASES[v])return ASSET_ALIASES[v];if(/^[A-Z0-9._-]+:[A-Z0-9._-]+$/.test(v))return v;return v;}
+function loadAssetInfo(symbol){
+ const raw=symbol||$("asset-symbol").value; if(!raw.trim()){$("asset-status").textContent=tr("Enter an asset ticker first.");return;}
+ const sym=normalizeAssetSymbol(raw);$("asset-symbol").value=raw.trim();$("asset-status").textContent=tr("Showing latest available quote for")+" "+sym+".";
+ mount($("asset-info"),"symbol-info",{symbol:sym,width:"100%",locale:LANG,colorTheme:"dark",isTransparent:true});
+}
+$("asset-search").addEventListener("click",()=>loadAssetInfo());
+$("asset-symbol").addEventListener("keydown",e=>{if(e.key==="Enter")loadAssetInfo();});
+document.querySelectorAll(".asset-pick").forEach(b=>b.addEventListener("click",()=>loadAssetInfo(b.dataset.symbol)));
+
+const DICT={en:{
+"HARGA PER UNIT ASET":"ASSET PRICE PER UNIT","Pilih USD, EUR, GBP, IDR, atau mata uang lain sebagai acuan. Menampilkan kurs referensi terbaru yang tersedia dari berbagai mata uang dunia; bukan harga jual/beli bank atau money changer.":"Choose USD, EUR, GBP, IDR, or another currency as the base. Shows the latest available reference rates for currencies worldwide; not bank or exchange-office buy/sell prices.","Mata uang dasar":"Base currency","Muat ulang":"Refresh","Perbarui":"Refresh","Masukkan simbol aset untuk melihat harga per unit.":"Enter an asset symbol to see its unit price.","Cari simbol saham, ETF, reksa dana yang terdaftar di bursa, indeks, komoditas, forex, atau kripto untuk melihat harga satu unit/lembar terbaru yang tersedia.":"Search a stock, ETF, exchange-listed fund, index, commodity, forex pair, or cryptocurrency symbol to see the latest available unit/share price.","Contoh: NASDAQ:AAPL, AMEX:VOO, IDX:BBCA":"Examples: NASDAQ:AAPL, AMEX:VOO, IDX:BBCA","Lihat harga":"Show price","Masukkan simbol aset untuk melihat harga per unit.":"Enter an asset symbol to see its unit price.","Harga mengikuti data dari TradingView dan dapat tertunda tergantung bursa serta jenis aset. Harga satu unit/lembar tidak termasuk biaya transaksi, pajak, spread, atau kurs konversi. Ini informasi pasar, bukan ajakan membeli.":"Prices are provided by TradingView and may be delayed depending on the exchange and asset type. The per-unit/share price excludes transaction fees, taxes, spreads, and currency conversion. Market information only, not a recommendation to buy.","Pilih USD, EUR, GBP, IDR, atau mata uang lain sebagai acuan. Menampilkan kurs referensi terbaru yang tersedia dari berbagai mata uang dunia; bukan harga jual/beli bank atau money changer.":"Choose USD, EUR, GBP, IDR, or another currency as the base. Shows the latest available reference rates for currencies worldwide; not bank or exchange-office buy/sell prices.","Enter an asset ticker first.":"Enter an asset ticker first.","Rate observation date is shown for each currency.":"The observation date is shown for each currency.","Showing latest available quote for":"Showing latest available quote for",
+"Pasar":"Markets","Berita":"News","Kurs":"Rates","Emas":"Gold","Harga Aset":"Asset Price","KURS MATA UANG DUNIA":"GLOBAL CURRENCY RATES","Mata uang dasar":"Base currency","Perbarui":"Refresh","Cari kode/nama mata uang":"Search currency code/name","Kurs referensi harian dari berbagai sumber resmi. Bukan harga jual/beli bank atau money changer.":"Daily reference rates from official sources. Not bank or exchange-office buy/sell prices.","Jam Global":"Global Hours","Pemilik":"Company Info","Saring":"Screener","Sektor":"Sectors","Dividen":"Dividends",
+"TERMINAL GLOBAL":"GLOBAL TERMINAL","Pilih":"Select","Seluruh dunia":"Worldwide","Asia":"Asia","JAM OPERASIONAL BURSA DUNIA":"GLOBAL EXCHANGE HOURS","Kumpulan berita internasional dari berbagai wilayah dan penerbit.":"International news from publishers worldwide.","Cari perusahaan untuk melihat organisasi induk/pemilik yang tercatat, pendiri, CEO, dan lokasi kantor pusat jika tersedia.":"Search a company to see recorded parent/owner organizations, founders, CEO, and headquarters location when available.","PETA SEKTOR NEGARA INI":"COUNTRY SECTOR MAP","SEKTOR DUNIA (ETF SEKTOR AS & GLOBAL)":"GLOBAL SECTORS (US & GLOBAL ETFs)","SAHAM DIVIDEN TERTINGGI":"TOP DIVIDEND STOCKS","buka di TradingView ↗":"open on TradingView ↗","ETF DIVIDEN & PENDAPATAN TERBAIK (klik judul kolom untuk mengurutkan)":"TOP DIVIDEND & INCOME ETFs (click column headers to sort)","PETA ETF AS (BERDASARKAN KELAS ASET)":"US ETF MAP (BY ASSET CLASS)","DAFTAR ETF":"ETF LIST","JAM OPERASIONAL BURSA DUNIA":"GLOBAL EXCHANGE HOURS",
+"Jam lokal setiap bursa, termasuk jam buka/tutup dan sesi. Akhir pekan terdeteksi otomatis; hari libur nasional/bursa khusus perlu dicek pada kalender resmi karena belum ada feed kalender libur terhubung.":"Local time for each exchange, including opening/closing hours and sessions. Weekends are detected automatically; exchange holidays must be checked against official calendars.",
+"BERITA DUNIA TERKINI":"LATEST WORLD NEWS","Kumpulan berita internasional dari berbagai wilayah dan penerbit.":"International news from publishers worldwide.","Notifikasi":"Notifications","Muat ulang":"Refresh","Seluruh dunia":"Worldwide","Bisnis & pasar":"Business & markets","Teknologi":"Technology","Ekonomi":"Economy","Eropa":"Europe","Amerika":"Americas","Afrika & Timur Tengah":"Africa & Middle East",
+"WATCHLIST / FAVORIT":"WATCHLIST / FAVORITES","Cari nama perusahaan atau kode saham. Pilih hasil pencarian untuk menambahkannya. Kamu juga bisa memasukkan simbol TradingView lengkap.":"Search by company name or ticker. Select a result to add it, or enter a full TradingView symbol.","Cari":"Search","＋ Tambah":"＋ Add","KUTIPAN WATCHLIST":"WATCHLIST QUOTES",
+"Data harga dari TradingView (sebagian bursa tertunda). Berita dikurasi dari penerbit tepercaya, tetapi bukan pemeriksaan fakta independen. Jam mengikuti zona waktu dan sesi reguler masing-masing bursa; kalender libur khusus perlu dikonfirmasi di situs resmi bursa. Bukan saran investasi.":"Prices from TradingView (some exchanges are delayed). News is aggregated from established publishers, not independently fact-checked. Exchange hours follow local time and regular sessions; confirm special holidays with official exchange calendars. Not investment advice.",
+"INFORMASI PERUSAHAAN & PEMILIK":"GLOBAL COMPANY & OWNERSHIP INFORMATION","Loading company details…":"Loading company details…","Choose the correct company from the results below.":"Choose the correct company from the results below.","Loading exchange rates…":"Loading exchange rates…","Unable to load exchange rates":"Unable to load exchange rates","Reference date":"Reference date","currencies shown":"currencies shown","No matching currency":"No matching currency","Cari perusahaan untuk melihat organisasi induk/pemilik yang tercatat, pendiri, CEO, dan lokasi kantor pusat jika tersedia.":"Search a company to see recorded parent/owner organizations, founders, CEO and headquarters location when available.","Data bersumber dari Wikidata dan dapat tidak lengkap atau tertinggal. CEO/pendiri bukan otomatis pemilik saham. Pemegang saham utama tidak selalu dipublikasikan; periksa laporan tahunan dan keterbukaan resmi perusahaan.":"Data is sourced from Wikidata and may be incomplete or outdated. A CEO/founder is not automatically a shareholder. Major shareholders may not be public; check annual reports and official disclosures.",
+"Kode, mis. AAPL / TSE:7203 / SPY":"Ticker, e.g. AAPL / TSE:7203 / SPY","Cari kode/nama, mis. BBCA atau Apple":"Search ticker/name, e.g. BBCA or Apple","Atau simbol lengkap: IDX:BBCA":"Or full symbol: IDX:BBCA","Nama perusahaan, mis. Microsoft atau Toyota":"Company name, e.g. Microsoft or Toyota",
+"Loading worldwide articles…":"Loading worldwide articles…","No articles found":"No articles found for this category","Today":"Today","Yesterday":"Yesterday","Open original source":"Open original source","articles displayed":"articles displayed","Updated":"Updated","Articles from international publishers without an app-imposed article count limit. Feeds may be delayed.":"Articles from international publishers without an app-imposed article count limit. Feeds may be delayed.","Unable to load news":"Unable to load news","Notifications on":"Notifications on","Notifications are not supported":"This browser does not support notifications","Notifications enabled while this page is open.":"Notifications enabled while this page is open.","Notification permission was not granted.":"Notification permission was not granted.",
+"Searching company database…":"Searching company database…","No matching company found.":"No matching company found.","Not listed in database":"Not listed in database","Parent / owner organizations":"Parent / owner organizations","Founders":"Founders","CEO":"CEO","Headquarters location":"Headquarters location","Country":"Country","This is public reference data, not a verified real-time shareholder register. A headquarters entry may be a city or region rather than a street address.":"This is public reference data, not a verified real-time shareholder register. A headquarters entry may be a city or region rather than a street address.","View Wikidata source":"View Wikidata source","Result for":"Result for","BUKA":"OPEN","TUTUP":"CLOSED","Jam buka:":"Open:","Jam tutup:":"Close:","Sesi:":"Sessions:","Libur:":"Holiday:","waktu lokal":"local time","Akhir pekan":"Weekend","Perdagangan hari ini telah selesai.":"Today’s trading session has ended.","Sesi perdagangan sedang berlangsung.":"Trading session is in progress.","Sesi berikutnya mulai pukul ":"Next session starts at ","Tidak ada sesi reguler hari ini":"No regular session today","Di luar jam perdagangan reguler atau sedang jeda sesi.":"Outside regular trading hours or during a session break.","Waktu New York":"New York time","Bursa ":"Exchange ","waktu lokal":"local time","Company lookup failed":"Company lookup failed","Buka":"Open","Terbesar":"Largest","Dividen tinggi":"High dividends","Naik hari ini":"Top gainers today","Dekat puncak 52 mgg":"Near 52-week high","Tren naik (>SMA50)":"Uptrend (>SMA50)","Rekor tertinggi":"All-time high","Volume ramai":"High volume","Volume tak biasa":"Unusual volume","Valuasi (P/E)":"Valuation (P/E)","Laba & margin":"Earnings & margins","Turun dalam":"Top losers","Oversold":"Oversold","Overbought":"Overbought","Laporan minggu ini":"Reports this week","AMERIKA & OSEANIA":"AMERICAS & OCEANIA","AFRIKA & TIMUR TENGAH":"AFRICA & MIDDLE EAST","ASET 24 JAM":"24/7 ASSETS","Kalender hari libur khusus tidak terhubung":"Special exchange holiday calendar is not connected","Akhir pekan; bursa reguler tutup.":"Weekend; regular exchanges are closed.","Tidak ada sesi hari ini":"No session today","Di luar jam perdagangan reguler atau sedang jeda sesi.":"Outside regular trading hours or during a session break.","Hapus":"Remove","Watchlist masih kosong. Cari saham di atas untuk mulai menambahkan.":"Your watchlist is empty. Search above to add a stock.","Berhasil ditambahkan.":"Added successfully.","Simbol sudah ada di Watchlist.":"Symbol is already in the watchlist.","Format belum sesuai. Contoh: IDX:BBCA atau NASDAQ:AAPL.":"Invalid format. Example: IDX:BBCA or NASDAQ:AAPL.","Tidak ditemukan di katalog populer. Coba kode lain atau masukkan BURSA:KODE secara manual.":"Not found in the popular catalog. Try another ticker or enter EXCHANGE:TICKER manually.","Belum ada kutipan untuk ditampilkan.":"No quotes to display yet.","Menyiapkan berita…":"Preparing news…","Mengambil feed berita…":"Fetching news feeds…","Bursa":"Exchange","Kripto":"Crypto", "BUKA":"OPEN","TUTUP":"CLOSED","Jam buka:":"Open:","Jam tutup:":"Close:","Sesi:":"Sessions:","Libur:":"Holiday:","Akhir pekan":"Weekend","Perdagangan hari ini telah selesai.":"Today’s trading session has ended.","Sesi perdagangan sedang berlangsung.":"Trading session is in progress.","Sesi berikutnya mulai pukul ":"Next session starts at ","Tidak ada sesi reguler hari ini":"No regular session today","Di luar jam perdagangan reguler atau sedang jeda sesi.":"Outside regular trading hours or during a session break.","Waktu New York":"New York time","Bursa ":"Exchange "
+}};
+const COUNTRY_EN={Amerika:"United States",Kanada:"Canada",Inggris:"United Kingdom",Jerman:"Germany",Prancis:"France",Italia:"Italy",Swedia:"Sweden",Turki:"Turkey",India:"India",Australia:"Australia",Jepang:"Japan","Korea Selatan":"South Korea",China:"China","Hong Kong":"Hong Kong",Taiwan:"Taiwan",Singapura:"Singapore",Malaysia:"Malaysia",Thailand:"Thailand",Vietnam:"Vietnam",Brasil:"Brazil",Indonesia:"Indonesia",Meksiko:"Mexico",Swiss:"Switzerland",Belanda:"Netherlands",Spanyol:"Spain","Arab Saudi":"Saudi Arabia","Uni Emirat Arab":"United Arab Emirates","Afrika Selatan":"South Africa","Selandia Baru":"New Zealand",Filipina:"Philippines",Kripto:"Crypto"};
+function tr(k){if(LANG==="en")return DICT.en[k]||k;return ID_EXTRA[k]||Object.entries(DICT.en).find(([id,en])=>en===k)?.[0]||k;}
+function applyLanguage(){
+ document.documentElement.lang=LANG;document.title=LANG==="en"?"Global Market Terminal":"Terminal Pasar Global";
+ $("quick-news").textContent=LANG==="en"?"NEWS":"BERITA";$("nav").innerHTML=TABS.map(([k,l])=>`<button data-k="${k}" class="${tab===k?"on":""}">${tr(l)}</button>`).join("");
+ $("chips").innerHTML=ALL.map(m=>`<button data-m="${m.k}" class="${m.k===cur.k?"on":""}">${m.f} ${LANG==="en"?(COUNTRY_EN[m.n]||m.n):m.n}</button>`).join("");
+ const categoryNames={world:"Seluruh dunia",business:"Bisnis & pasar",technology:"Teknologi",economy:"Ekonomi",asia:"Asia",europe:"Eropa",americas:"Amerika",africa:"Afrika & Timur Tengah"};if($("news-category"))Array.from($("news-category").options).forEach(o=>o.textContent=tr(categoryNames[o.value]||o.textContent));
+ const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while(n=walker.nextNode()){if(n.__originalText===undefined)n.__originalText=n.nodeValue;let v=n.__originalText;if(LANG==="en"){for(const [id,en] of Object.entries(DICT.en)){if(id&&v.includes(id))v=v.split(id).join(en);}}n.nodeValue=v;}
+ const attrs=[["kode","placeholder","Kode, mis. AAPL / TSE:7203 / SPY","Ticker, e.g. AAPL / TSE:7203 / SPY"],["watch-search","placeholder","Cari kode/nama, mis. BBCA atau Apple","Search ticker/name, e.g. BBCA or Apple"],["watch-symbol","placeholder","Atau simbol lengkap: IDX:BBCA","Or full symbol: IDX:BBCA"],["owner-search","placeholder","Nama perusahaan, mis. Microsoft atau Toyota","Company name, e.g. Microsoft or Toyota"]];for(const [id,a,idText,enText] of attrs)if($(id))$(id).setAttribute(a,LANG==="en"?enText:idText);
+ if($("language"))$("language").value=LANG;
+ if($("fx-base")&&fxCurrencies.length){const selected=$("fx-base").value;populateFxBases();$("fx-base").value=selected;}
+}
+$("language").addEventListener("change",e=>{LANG=e.target.value;try{localStorage.setItem("tg_lang",LANG)}catch(e){}base.locale=LANG;done={};drawChips();show(tab);tick();applyLanguage();});
+
+// ===== Pengunci halaman, command bar, pita harga =====
+let LOCK=safeGet("tg_lock",true);
+function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove("on"),3500);}
+function lockUI(){$("lock").textContent=LOCK?"🔒":"🔓";document.documentElement.style.overscrollBehaviorY=LOCK?"none":"auto";}
+$("lock").onclick=()=>{LOCK=!LOCK;safeSet("tg_lock",LOCK);lockUI();toast(LOCK?"Terkunci: halaman sulit ter-reload atau tertutup":"Kunci dibuka");};
+addEventListener("beforeunload",e=>{if(LOCK){e.preventDefault();e.returnValue="";}});
+try{history.pushState({l:1},"",location.href)}catch(e){}
+addEventListener("popstate",()=>{if(LOCK){try{history.pushState({l:1},"",location.href)}catch(e){}toast("Terkunci 🔒 Ketuk gembok untuk membuka");}});
+$("cmd").onsubmit=e=>{e.preventDefault();let k=normalizeAssetSymbol($("cmdin").value);if(!k)return;if(!k.includes(":")&&!(cur.k==="us"||cur.a))k=cur.df.split(":")[0]+":"+k;show("chart");chartGo(k);$("cmdin").blur();};
+mount($("tape"),"ticker-tape",{...base,displayMode:"compact",showSymbolLogo:false,symbols:[{proName:"FOREXCOM:SPXUSD",title:"S&P 500"},{proName:"FOREXCOM:NSXUSD",title:"Nasdaq"},{proName:"TVC:NI225",title:"Nikkei"},{proName:"TVC:HSI",title:"Hang Seng"},{proName:"XETR:DAX",title:"DAX"},{proName:"IDX:COMPOSITE",title:"IHSG"},{proName:"FX_IDC:USDIDR",title:"USD/IDR"},{proName:"OANDA:XAUUSD",title:"Emas"},{proName:"TVC:USOIL",title:"Minyak"},{proName:"BINANCE:BTCUSDT",title:"BTC"}]});
+
+// ===== Push notifikasi (Firebase Cloud Messaging) & alert harga =====
+// Isi konfigurasi Firebase kamu di sini (lihat BACA-SAYA.txt)
+const FB={cfg:{apiKey:"ISI_DI_SINI",authDomain:"ISI.firebaseapp.com",projectId:"ISI",messagingSenderId:"ISI",appId:"ISI"},vapid:"ISI_VAPID_KEY"};
+const FB_ON=!String(FB.cfg.apiKey).startsWith("ISI");
+const GV="https://www.gstatic.com/firebasejs/10.12.2/";
+let fbp,PUSH_ON=!!safeGet("tg_push",false),ALERTS=[],alUnsub;
+function fb(){return fbp||(fbp=(async()=>{
+ const [A,Au,Fs,M]=await Promise.all(["app","auth","firestore","messaging"].map(n=>import(GV+"firebase-"+n+".js")));
+ const app=A.initializeApp(FB.cfg),auth=Au.getAuth(app);
+ await new Promise(r=>{const u=Au.onAuthStateChanged(auth,()=>{u();r();});});
+ if(!auth.currentUser)await Au.signInAnonymously(auth);
+ return {Fs,M,app,auth,db:Fs.getFirestore(app)};
+})());}
+const uref=f=>f.Fs.doc(f.db,"users",f.auth.currentUser.uid);
+function pushUI(){
+ $("push-btn").textContent=PUSH_ON?"🔕 Matikan notifikasi push":"🔔 Aktifkan notifikasi push";
+ $("notify-btn").textContent=PUSH_ON?"🔔 PUSH ON":"🔔 PUSH";
+ $("push-status").textContent=PUSH_ON?"Push AKTIF di perangkat ini. Notifikasi tetap masuk walau halaman ditutup.":(FB_ON?"Push belum aktif di perangkat ini.":"Firebase belum diisi (lihat BACA-SAYA.txt).");
+ $("push-scope").value=safeGet("tg_scope","resmi");
+}
+async function enablePush(){
+ if(!FB_ON)return toast("Isi konfigurasi Firebase dulu (lihat BACA-SAYA.txt)");
+ if(!("Notification" in window)||!("serviceWorker" in navigator))return toast("Browser belum mendukung push. iPhone: Bagikan > Tambah ke Layar Utama dulu.");
+ if(!isSecureContext)return toast("Push butuh https (GitHub Pages) atau localhost");
+ if(await Notification.requestPermission()!=="granted")return toast("Izin ditolak. Aktifkan di pengaturan situs pada browser.");
+ try{
+  const f=await fb(),reg=await navigator.serviceWorker.register("firebase-messaging-sw.js?c="+encodeURIComponent(JSON.stringify(FB.cfg)));
+  await navigator.serviceWorker.ready;
+  const msg=f.M.getMessaging(f.app),token=await f.M.getToken(msg,{vapidKey:FB.vapid,serviceWorkerRegistration:reg});
+  await f.Fs.setDoc(uref(f),{token,scope:$("push-scope").value||"resmi",updated:Date.now()},{merge:true});
+  f.M.onMessage(msg,p=>toast((p.notification?.title||"")+": "+(p.notification?.body||"")));
+  PUSH_ON=true;safeSet("tg_push",true);pushUI();listenAlerts();toast("Notifikasi push aktif ✔");
+ }catch(err){toast("Gagal mengaktifkan push: "+(err.code||err.message));}
+}
+async function disablePush(){try{const f=await fb();await f.Fs.setDoc(uref(f),{token:null},{merge:true});}catch(e){}PUSH_ON=false;safeSet("tg_push",false);pushUI();toast("Notifikasi push dimatikan");}
+$("push-btn").onclick=()=>PUSH_ON?disablePush():enablePush();
+$("notify-btn").onclick=()=>show("alert");
+$("push-scope").onchange=async()=>{safeSet("tg_scope",$("push-scope").value);if(PUSH_ON){const f=await fb();await f.Fs.setDoc(uref(f),{scope:$("push-scope").value},{merge:true});toast("Pengaturan berita disimpan");}};
+const RULE={above:"harga ≥ ",below:"harga ≤ ",up_pct:"naik ≥ ",dn_pct:"turun ≥ "};
+function drawAlerts(){
+ $("al-list").innerHTML=ALERTS.map(a=>`<div class="watch-row"><div><b>${esc(a.sym)}</b> <span class="muted">${RULE[a.type]||""}${esc(a.val)}${String(a.type).endsWith("_pct")?"% hari ini":""}</span><div class="muted">${a.active?"● AKTIF":"✓ TERPICU "+new Date(a.firedAt||0).toLocaleString()}${a.last!=null?" · terakhir "+esc(a.last):""}</div></div><div class="row">${a.active?"":`<button class="small-btn" data-a="on" data-id="${a.id}">Aktifkan lagi</button>`}<button class="small-btn" data-a="del" data-id="${a.id}">Hapus</button></div></div>`).join("")||`<div class="muted">Belum ada alert.</div>`;
+}
+async function listenAlerts(){
+ if(!FB_ON)return;const f=await fb();if(alUnsub)alUnsub();
+ alUnsub=f.Fs.onSnapshot(f.Fs.query(f.Fs.collection(f.db,"alerts"),f.Fs.where("uid","==",f.auth.currentUser.uid)),q=>{ALERTS=q.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>b.created-a.created);drawAlerts();});
+}
+$("al-form").onsubmit=async e=>{
+ e.preventDefault();if(!FB_ON)return toast("Isi konfigurasi Firebase dulu (lihat BACA-SAYA.txt)");
+ const sym=normalizeAssetSymbol($("al-sym").value),val=parseFloat($("al-val").value);if(!sym||!(val>=0))return;
+ try{const f=await fb();await f.Fs.addDoc(f.Fs.collection(f.db,"alerts"),{uid:f.auth.currentUser.uid,sym,type:$("al-type").value,val,active:true,created:Date.now()});$("al-form").reset();toast(PUSH_ON?"Alert dipasang ✔":"Alert tersimpan. Aktifkan push agar notifikasinya sampai ke HP.");}catch(err){toast("Gagal menyimpan: "+(err.code||err.message));}
+};
+$("al-list").onclick=async e=>{
+ const b=e.target.closest("button");if(!b)return;const f=await fb(),r=f.Fs.doc(f.db,"alerts",b.dataset.id);
+ if(b.dataset.a==="del")await f.Fs.deleteDoc(r);else await f.Fs.updateDoc(r,{active:true,firedAt:f.Fs.deleteField()});
+};
+R.alert=()=>{pushUI();if(FB_ON)listenAlerts();else $("al-status").textContent="Firebase belum diisi. Alert dan push butuh Firebase + server notifikasi (lihat BACA-SAYA.txt).";};
+if(PUSH_ON&&FB_ON&&window.Notification&&Notification.permission==="granted"){fb().then(f=>{const msg=f.M.getMessaging(f.app);f.M.onMessage(msg,p=>toast((p.notification?.title||"")+": "+(p.notification?.body||"")));}).catch(()=>{});}
+else if(PUSH_ON){PUSH_ON=false;safeSet("tg_push",false);}
+lockUI();pushUI();
+
+// Simpan tab dan pulihkan setelah refresh. Refresh tidak bisa dicegah sepenuhnya oleh browser.
+const savedTab=(()=>{try{return localStorage.getItem("tg_tab")}catch(e){return null}})();
+drawChips();applyLanguage();show(TABS.some(x=>x[0]===savedTab)?savedTab:"pasar");tick();
+// Ambil berita sejak awal agar menu Berita sudah berisi artikel saat pertama kali dibuka.
+loadNews(false);
+setInterval(()=>{tick();if(tab==="jam")renderWorldClocks();applyLanguage();},30000);
+</script>
+</body>
+</html>
