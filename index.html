@@ -177,7 +177,7 @@ const ALL = [...C, ...AS];
 
 // ---- Filter "aset yang sedang baik": [nama, screen, kolom]
 const F = [
- ["Terbesar","most_capitalized","overview"], ["Dividen tinggi","high_dividend","dividends"], ["Naik hari ini","top_gainers","performance"],
+ ["Terbesar","most_iditalized","overview"], ["Dividen tinggi","high_dividend","dividends"], ["Naik hari ini","top_gainers","performance"],
  ["Dekat puncak 52 mgg","above_52wk_high","performance"], ["Tren naik (>SMA50)","outperforming_SMA50","moving_averages"],
  ["Rekor tertinggi","ath","performance"], ["Volume ramai","volume_leaders","overview"], ["Volume tak biasa","unusual_volume","overview"],
  ["Valuasi (P/E)","most_capitalized","valuation"], ["Laba & margin","most_capitalized","margins"], ["Turun dalam","top_losers","performance"],
@@ -552,7 +552,7 @@ mount($("tape"),"ticker-tape",{...base,displayMode:"compact",showSymbolLogo:fals
 // ===== Push notifikasi (Firebase Cloud Messaging) & alert harga =====
 // Isi konfigurasi Firebase kamu di sini (lihat BACA-SAYA.txt)
 const FB={cfg:{apiKey:"AIzaSyA4GCh7l0uEgp4vofl5socUnzZ9eEtqPvo",authDomain:"terminal-stock.firebaseapp.com",projectId:"terminal-stock",messagingSenderId:"316234627393",appId:"1:316234627393:web:27980e81ae6224b28489c0"},vapid:"BBaVWCfoG7sWFpaeJ2KSIyMM20Q8C3sIlJwsQVzQzC57CyTxr0UL_VFfBpZ84-7QCqnCuohsMdULSYzFQT4ee2o"};
-const FB_ON=!String(FB.cfg.apiKey).startsWith("AIzaSyA4GCh7l0uEgp4vofl5socUnzZ9eEtqPvo");
+const FB_ON=!String(FB.cfg.apiKey).startsWith("ISI");
 const GV="https://www.gstatic.com/firebasejs/10.12.2/";
 let fbp,PUSH_ON=!!safeGet("tg_push",false),ALERTS=[],alUnsub;
 function fb(){return fbp||(fbp=(async()=>{
