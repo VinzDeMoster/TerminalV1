@@ -1,31 +1,56 @@
-TERMINAL PASAR GLOBAL: push notifikasi + alert harga
+TERMINAL PASAR GLOBAL - paket siap upload ke GitHub (semua file biasa, tanpa folder)
 
-Tanpa langkah ini, website tetap jalan normal; hanya push dan alert yang belum aktif.
+ISI ZIP
+  index.html                 website (tempel konfigurasi Firebase di sini)
+  firebase-messaging-sw.js   penerima notifikasi saat halaman ditutup
+  notifier.mjs + package.json  server pengirim notifikasi (jalan di GitHub Actions)
+  firestore.rules            aturan database Firebase (ditempel di konsol Firebase, tidak perlu diupload)
+  notifier.yml               jadwal otomatis tiap 5 menit (dibuat khusus, lihat langkah B)
 
-1. console.firebase.google.com > Create project (paket gratis Spark sudah cukup).
-2. Project settings > Your apps > tambah aplikasi Web > salin firebaseConfig.
-   Buka index.html, cari "ISI_DI_SINI", ganti isi const FB (apiKey, authDomain, projectId, messagingSenderId, appId).
-3. Build > Authentication > Sign-in method > aktifkan "Anonymous".
-4. Build > Firestore Database > Create database. Tab Rules: tempel isi firestore.rules > Publish.
-5. Project settings > Cloud Messaging > Web Push certificates > Generate key pair.
-   Salin "Key pair" ke FB.vapid di index.html.
-6. Project settings > Service accounts > Generate new private key (file JSON).
-   Di GitHub repo: Settings > Secrets and variables > Actions > New repository secret:
-     FIREBASE_SERVICE_ACCOUNT = isi file JSON tadi (seluruhnya)
-     APP_URL                  = alamat websitemu, mis. https://USER.github.io/REPO/
-   JANGAN taruh file JSON di repo atau index.html.
-7. Upload SEMUA isi folder ini ke repo (termasuk folder notifier dan .github/workflows/notifier.yml).
-   Jika upload lewat HP tidak membawa folder .github: GitHub > Add file > Create new file,
-   namai ".github/workflows/notifier.yml" lalu tempel isinya.
-8. Tab Actions > "notifier" > Run workflow untuk mencoba. Setelah itu jalan sendiri tiap 5 menit.
-9. Buka website lewat https di Chrome HP > menu "Alert" > "Aktifkan notifikasi push" > Izinkan.
-   iPhone: Bagikan > Tambah ke Layar Utama dulu (iOS 16.4+), buka dari ikon itu, baru aktifkan.
+A. UPLOAD KE GITHUB (setelah zip diekstrak)
+  1. Buka repo di GitHub > Add file > Upload files.
+  2. Pilih: index.html, firebase-messaging-sw.js, notifier.mjs, package.json > Commit changes.
+     (Isi index.html sebaiknya diedit dulu, lihat bagian C langkah 2.)
 
-Catatan penting
-- Server mengecek tiap ~5 menit (GitHub Actions sering telat 5-15 menit), jadi bukan realtime per detik.
-- Untuk lebih cepat (tiap 60 detik): di Termux/VPS, jalankan
-    cd notifier && npm install && FIREBASE_SERVICE_ACCOUNT="$(cat kunci.json)" APP_URL=https://... node notifier.mjs --loop
-- Repo publik: workflow terjadwal dimatikan GitHub bila 60 hari tanpa aktivitas; nyalakan lagi di tab Actions.
-- Harga alert dari Yahoo Finance (bisa tertunda). Simbol sama seperti TradingView (NASDAQ:AAPL, TSE:7203,
-  BINANCE:BTCUSDT, FX:EURUSD). Simbol biasa tanpa bursa dianggap simbol Yahoo (mis. GC=F, ^GSPC).
-- Alert sekali jalan: setelah terpicu jadi nonaktif; ketuk "Aktifkan lagi" untuk memasangnya ulang.
+B. BUAT FILE JADWAL (butuh folder, dibuat dengan mengetik nama)
+  1. Add file > Create new file.
+  2. Di kolom nama ketik persis:  .github/workflows/notifier.yml
+     (setiap mengetik "/" GitHub membuat folder otomatis)
+  3. Tempel seluruh isi notifier.yml > Commit changes.
+
+C. SETUP FIREBASE
+  1. console.firebase.google.com > Create project (paket gratis Spark cukup).
+  2. Project settings > Your apps > tambah aplikasi Web > salin firebaseConfig.
+     Di index.html cari "ISI_DI_SINI", ganti isi const FB (apiKey, authDomain, projectId,
+     messagingSenderId, appId). Edit file di GitHub: buka index.html > ikon pensil.
+  3. Build > Authentication > Sign-in method > aktifkan "Anonymous".
+  4. Build > Firestore Database > Create database. Tab Rules: tempel isi firestore.rules > Publish.
+  5. Project settings > Cloud Messaging > Web Push certificates > Generate key pair.
+     Salin "Key pair" ke FB.vapid di index.html.
+  6. Project settings > Service accounts > Generate new private key (file JSON).
+     Di GitHub repo: Settings > Secrets and variables > Actions > New repository secret:
+       FIREBASE_SERVICE_ACCOUNT = isi file JSON tadi (seluruhnya)
+       APP_URL                  = alamat websitemu, mis. https://USER.github.io/REPO/
+     JANGAN upload file JSON itu ke repo atau menaruhnya di index.html.
+
+D. AKTIFKAN
+  1. Settings > Pages > Branch main > / (root) > Save.
+  2. Tab Actions > "notifier" > Run workflow untuk mencoba. Setelah itu jalan sendiri tiap 5 menit.
+  3. Buka website lewat https di Chrome HP > menu "Alert" > "Aktifkan notifikasi push" > Izinkan.
+     iPhone: Bagikan > Tambah ke Layar Utama dulu (iOS 16.4+), buka dari ikon itu, baru aktifkan.
+
+CATATAN
+  - Server mengecek tiap ~5 menit (GitHub sering telat 5-15 menit), jadi bukan realtime per detik.
+    Untuk tiap 60 detik: di Termux/VPS jalankan
+      npm install && FIREBASE_SERVICE_ACCOUNT="$(cat kunci.json)" APP_URL=https://... node notifier.mjs --loop
+  - Repo publik: workflow terjadwal dimatikan GitHub bila 60 hari tanpa aktivitas; nyalakan lagi di tab Actions.
+  - Harga alert dari Yahoo Finance (bisa tertunda). Simbol seperti di TradingView (NASDAQ:AAPL, TSE:7203,
+    BINANCE:BTCUSDT, FX:EURUSD). Simbol tanpa bursa dianggap simbol Yahoo (mis. GC=F, ^GSPC).
+  - Alert sekali jalan: setelah terpicu jadi nonaktif; ketuk "Aktifkan lagi" untuk memasangnya ulang.
+
+NOTIFIKASI JAM BURSA (baru)
+  Menu Alert > "Notifikasi jam bursa" > pilih negara > ketuk pilihannya: 15 mnt sebelum buka, Buka,
+  Jeda & lanjut sesi, Tutup + indeks. Dikirim oleh notifier.mjs, jadi file itu dan index.html
+  harus diupload ulang ke GitHub. Pastikan push sudah aktif di perangkatmu.
+  Server mengecek tiap ~5 menit; notifikasi yang terlambat lebih dari 12 menit dilewati.
+  Hari libur bursa belum ikut dihitung, jadi di hari libur notifikasi bisa tetap terkirim.
