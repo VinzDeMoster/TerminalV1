@@ -15,8 +15,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - run: npm install --prefix notifier --no-audit --no-fund
-      - run: node notifier/notifier.mjs
+      - run: npm install --no-audit --no-fund
+      - run: node notifier.mjs
         env:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
           APP_URL: ${{ secrets.APP_URL }}
