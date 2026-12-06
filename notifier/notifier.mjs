@@ -109,9 +109,107 @@ async function alerts() {
   }
 }
 
+// ---------- Notifikasi jam bursa ----------
+// @pure-begin
+// [kode, bendera, nama ID, nama EN, bursa, zona waktu, sesi, sesi Jumat, hari libur pekanan (0=Min..6=Sab), simbol indeks Yahoo, nama indeks]
+const MK = [
+ ["id","🇮🇩","Indonesia","Indonesia","IDX","Asia/Jakarta","09:00-12:00,13:30-15:49","09:00-11:30,14:00-15:49","","^JKSE","IHSG"],
+ ["us","🇺🇸","Amerika Serikat","United States","NYSE/Nasdaq","America/New_York","09:30-16:00","","","^GSPC","S&P 500"],
+ ["ca","🇨🇦","Kanada","Canada","TSX","America/Toronto","09:30-16:00","","","^GSPTSE","S&P/TSX"],
+ ["mx","🇲🇽","Meksiko","Mexico","BMV","America/Mexico_City","08:30-15:00","","","^MXX","IPC"],
+ ["br","🇧🇷","Brasil","Brazil","B3","America/Sao_Paulo","10:00-17:00","","","^BVSP","Ibovespa"],
+ ["uk","🇬🇧","Inggris","United Kingdom","LSE","Europe/London","08:00-16:30","","","^FTSE","FTSE 100"],
+ ["de","🇩🇪","Jerman","Germany","Xetra","Europe/Berlin","09:00-17:30","","","^GDAXI","DAX"],
+ ["fr","🇫🇷","Prancis","France","Euronext Paris","Europe/Paris","09:00-17:30","","","^FCHI","CAC 40"],
+ ["it","🇮🇹","Italia","Italy","Borsa Italiana","Europe/Rome","09:00-17:30","","","FTSEMIB.MI","FTSE MIB"],
+ ["es","🇪🇸","Spanyol","Spain","BME","Europe/Madrid","09:00-17:30","","","^IBEX","IBEX 35"],
+ ["ch","🇨🇭","Swiss","Switzerland","SIX","Europe/Zurich","09:00-17:30","","","^SSMI","SMI"],
+ ["se","🇸🇪","Swedia","Sweden","Nasdaq Stockholm","Europe/Stockholm","09:00-17:30","","","^OMX","OMXS30"],
+ ["tr","🇹🇷","Turki","Turkey","Borsa Istanbul","Europe/Istanbul","10:00-18:00","","","XU100.IS","BIST 100"],
+ ["sa","🇸🇦","Arab Saudi","Saudi Arabia","Tadawul","Asia/Riyadh","10:00-15:00","","56","^TASI.SR","TASI"],
+ ["ae","🇦🇪","Uni Emirat Arab","United Arab Emirates","DFM","Asia/Dubai","10:00-15:00","","",null,""],
+ ["za","🇿🇦","Afrika Selatan","South Africa","JSE","Africa/Johannesburg","09:00-17:00","","",null,""],
+ ["in","🇮🇳","India","India","NSE","Asia/Kolkata","09:15-15:30","","","^NSEI","Nifty 50"],
+ ["cn","🇨🇳","China","China","SSE/SZSE","Asia/Shanghai","09:30-11:30,13:00-15:00","","","000001.SS","Shanghai Comp."],
+ ["hk","🇭🇰","Hong Kong","Hong Kong","HKEX","Asia/Hong_Kong","09:30-12:00,13:00-16:00","","","^HSI","Hang Seng"],
+ ["tw","🇹🇼","Taiwan","Taiwan","TWSE","Asia/Taipei","09:00-13:30","","","^TWII","TAIEX"],
+ ["jp","🇯🇵","Jepang","Japan","TSE","Asia/Tokyo","09:00-11:30,12:30-15:30","","","^N225","Nikkei 225"],
+ ["kr","🇰🇷","Korea Selatan","South Korea","KRX","Asia/Seoul","09:00-15:30","","","^KS11","KOSPI"],
+ ["sg","🇸🇬","Singapura","Singapore","SGX","Asia/Singapore","09:00-17:00","","","^STI","STI"],
+ ["my","🇲🇾","Malaysia","Malaysia","Bursa Malaysia","Asia/Kuala_Lumpur","09:00-12:30,14:30-17:00","","","^KLSE","FBM KLCI"],
+ ["th","🇹🇭","Thailand","Thailand","SET","Asia/Bangkok","10:00-12:30,14:30-16:30","","","^SET.BK","SET"],
+ ["vn","🇻🇳","Vietnam","Vietnam","HOSE","Asia/Ho_Chi_Minh","09:00-11:30,13:00-15:00","","",null,""],
+ ["au","🇦🇺","Australia","Australia","ASX","Australia/Sydney","10:00-16:00","","","^AXJO","ASX 200"],
+ ["nz","🇳🇿","Selandia Baru","New Zealand","NZX","Pacific/Auckland","10:00-16:45","","","^NZ50","NZX 50"]
+].map(([k, f, id, en, ex, tz, a, fri, we, ys, ixn]) => ({ k, f, id, en, ex, tz, a, fri, we: we || "06", ys, ixn }));
+function offAt(tz, ms) {
+  const p = Object.fromEntries(new Intl.DateTimeFormat("en-US", { timeZone: tz, hourCycle: "h23", year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric" })
+    .formatToParts(new Date(ms)).filter(x => x.type !== "literal").map(x => [x.type, +x.value]));
+  return Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second) - Math.floor(ms / 1000) * 1000;
+}
+const at = (tz, y, mo, d, h, mi) => { const g = Date.UTC(y, mo, d, h, mi); let t = g - offAt(tz, g); t = g - offAt(tz, t); return t; };
+const ses = x => x.split(",").map(r => r.split("-").map(t => t.split(":").map(Number)));
+function mkEvents(m, now) {   // kejadian kemarin/hari ini/besok (waktu lokal bursa)
+  const L = Object.fromEntries(new Intl.DateTimeFormat("en-US", { timeZone: m.tz, year: "numeric", month: "numeric", day: "numeric" })
+    .formatToParts(new Date(now)).filter(x => x.type !== "literal").map(x => [x.type, +x.value]));
+  const out = [];
+  for (let i = -1; i <= 1; i++) {
+    const d = new Date(Date.UTC(L.year, L.month - 1, L.day + i)), wd = d.getUTCDay();
+    if (m.we.includes(String(wd))) continue;
+    const T = (h, mi) => at(m.tz, d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), h, mi);
+    const sess = ses(wd === 5 && m.fri ? m.fri : m.a).map(([[h1, m1], [h2, m2]]) => ({ s: T(h1, m1), e: T(h2, m2) }));
+    const from = sess[0].s, to = sess[sess.length - 1].e;
+    out.push({ t: "pre", at: from - 15 * 6e4, from, to }, { t: "open", at: from, from, to });
+    for (let j = 0; j < sess.length - 1; j++)
+      out.push({ t: "break", sub: "pause", at: sess[j].e, ref: sess[j + 1].s, from, to }, { t: "break", sub: "resume", at: sess[j + 1].s, ref: sess[j + 1].e, from, to });
+    out.push({ t: "close", at: to, from, to });
+  }
+  return out;
+}
+// @pure-end
+const hhmm = (tz, ms) => new Intl.DateTimeFormat("en-GB", { timeZone: tz, hour: "2-digit", minute: "2-digit", hour12: false }).format(ms);
+function mkMsg(m, ev, lang, ixTxt) {
+  const en = lang === "en", n = en ? m.en : m.id, h = x => hhmm(m.tz, x), day = `${h(ev.from)}–${h(ev.to)}`;
+  if (ev.t === "pre") return [`${m.f} ${n}: ${en ? "opens in 15 min" : "buka 15 menit lagi"}`,
+    en ? `${m.ex} opens at ${h(ev.from)} local time. Today's hours: ${day}.` : `${m.ex} dibuka pukul ${h(ev.from)} waktu lokal. Jam hari ini: ${day}.`];
+  if (ev.t === "open") return [`${m.f} ${n}: ${en ? "market OPEN" : "bursa BUKA"}`,
+    en ? `${m.ex} is now trading. Today's hours: ${day} (local time).` : `${m.ex} mulai diperdagangkan. Jam hari ini: ${day} (waktu lokal).`];
+  if (ev.t === "break") return ev.sub === "pause"
+    ? [`${m.f} ${n}: ${en ? "session break" : "jeda sesi"}`, en ? `Trading resumes at ${h(ev.ref)} local time.` : `Perdagangan dilanjutkan pukul ${h(ev.ref)} waktu lokal.`]
+    : [`${m.f} ${n}: ${en ? "trading resumed" : "sesi dilanjutkan"}`, en ? `This session runs until ${h(ev.ref)} local time.` : `Sesi ini berlangsung sampai pukul ${h(ev.ref)} waktu lokal.`];
+  return [`${m.f} ${n}: ${en ? "market CLOSED" : "bursa TUTUP"}`, (en ? `${m.ex} has closed.` : `${m.ex} telah tutup.`) + (ixTxt ? ` ${m.ixn} ${ixTxt}` : "")];
+}
+async function markets() {
+  const now = Date.now(), ref = db.doc("meta/mkt"), snap = await ref.get(), sent = snap.exists ? snap.data().sent || {} : {};
+  const due = [];
+  for (const m of MK) for (const ev of mkEvents(m, now)) {
+    const key = `${m.k}:${ev.t}${ev.sub || ""}:${ev.at}`;
+    if (ev.at <= now && ev.at > now - 12 * 6e4 && !sent[key]) due.push({ m, ev, key });   // jendela 12 menit (GitHub bisa telat)
+  }
+  for (const k of Object.keys(sent)) if (now - sent[k] > 2 * 864e5) delete sent[k];
+  if (!due.length) return;
+  const users = (await db.collection("users").where("token", "!=", null).get()).docs.map(d => d.data()).filter(u => Array.isArray(u.mkt));
+  for (const { m, ev, key } of due) {
+    sent[key] = now;
+    const want = users.filter(u => u.mkt.includes(`${m.k}:${ev.t}`));
+    if (!want.length) continue;
+    let ix = "";
+    if (ev.t === "close" && m.ys) {   // informasi tambahan: pergerakan indeks utama saat tutup
+      const q = await quote(m.ys).catch(() => null);
+      if (q?.prev) { const c = (q.p / q.prev - 1) * 100; ix = `${c >= 0 ? "+" : ""}${c.toFixed(2)}% (${fmt(q.p)})`; }
+    }
+    for (const lang of ["id", "en"]) {
+      const tokens = want.filter(u => (u.lang === "en" ? "en" : "id") === lang).map(u => u.token);
+      if (tokens.length) { const [title, body] = mkMsg(m, ev, lang, ix); await push(tokens, title, body, APP_URL); }
+    }
+  }
+  await ref.set({ sent });
+}
+
 async function run() {
   try { await news(); } catch (e) { console.error("berita:", e.message); }
   try { await alerts(); } catch (e) { console.error("alert:", e.message); }
+  try { await markets(); } catch (e) { console.error("bursa:", e.message); }
   for (const t of dead) for (const d of (await db.collection("users").where("token", "==", t).get()).docs) await d.ref.update({ token: null });
   dead.clear();
 }
