@@ -183,9 +183,9 @@ body.warning-open{overflow:hidden}
   <section class="pane" id="p-owners"><div class="panel"><div class="sub" style="padding-left:0">INFORMASI PERUSAHAAN & PEMILIK</div><p class="muted">Cari perusahaan untuk melihat organisasi induk/pemilik yang tercatat, pendiri, CEO, dan lokasi kantor pusat jika tersedia.</p><div class="row"><input class="field" id="owner-search" placeholder="Nama perusahaan, mis. Microsoft atau Toyota" autocomplete="off"><button class="action primary" id="owner-search-btn" type="button">Cari</button></div><div id="owner-status" class="statusline"></div><div id="owner-results"></div><p class="muted">Data bersumber dari Wikidata dan dapat tidak lengkap atau tertinggal. CEO/pendiri bukan otomatis pemilik saham. Pemegang saham utama tidak selalu dipublikasikan; periksa laporan tahunan dan keterbukaan resmi perusahaan.</p></div></section>
   <section class="pane" id="p-watch"><div class="panel"><div class="sub" style="padding-left:0">WATCHLIST / FAVORIT</div><p class="muted">Cari nama perusahaan atau kode saham. Pilih hasil pencarian untuk menambahkannya. Kamu juga bisa memasukkan simbol TradingView lengkap.</p><div class="row"><input class="field" id="watch-search" placeholder="Cari kode/nama, mis. BBCA atau Apple" autocomplete="off"><button class="action" id="watch-search-btn" type="button">Cari</button></div><div id="watch-suggestions" class="card" style="display:none"></div><form class="row" id="watch-form" style="margin-top:8px"><input class="field" id="watch-symbol" placeholder="Atau simbol lengkap: IDX:BBCA" maxlength="40" required><button class="action primary" type="submit">＋ Tambah</button></form><div class="statusline" id="watch-status"></div><div id="watch-items" class="card"></div><div class="sub">KUTIPAN WATCHLIST</div><div id="watch-quotes" style="height:460px"></div></div></section>
   <aside id="side"><div class="sub">NH · BERITA TERBARU</div><div id="side-list"></div></aside>
-</div>
 
-  <section class="pane" id="p-admin"><div class="panel"><div class="sub" style="padding-left:0">ADMIN · PENERBITAN BERITA</div><p class="muted">Login memakai akun email/password Firebase Authentication. UID akun harus terdaftar di koleksi admins dengan enabled=true. Jangan bagikan password.</p><div class="card"><input class="field" id="admin-email" type="email" placeholder="Email admin"><input class="field" id="admin-password" type="password" placeholder="Password admin" style="margin-top:8px"><div class="row" style="margin-top:8px"><button class="action primary" id="admin-login" type="button">Login admin</button><button class="action" id="admin-logout" type="button">Logout</button></div><div id="admin-status" class="statusline"></div></div><form id="admin-news-form" class="card" style="display:none"><input class="field" id="an-title-id" placeholder="Judul berita (Indonesia)" required><input class="field" id="an-title-en" placeholder="News title (English)"><textarea class="field" id="an-desc-id" placeholder="Ringkasan Indonesia" rows="3" style="margin-top:8px"></textarea><textarea class="field" id="an-desc-en" placeholder="English summary" rows="3" style="margin-top:8px"></textarea><input class="field" id="an-image" type="url" placeholder="URL gambar https://..." style="margin-top:8px"><input class="field" id="an-link" type="url" placeholder="URL sumber berita https://..." style="margin-top:8px" required><label class="muted" style="display:block;margin:8px 0"><input type="checkbox" id="an-notify" checked> Kirim notifikasi saat diterbitkan</label><button class="action primary" type="submit">Terbitkan berita</button></form><div id="admin-news-list"></div></div></section>
+  <section class="pane" id="p-admin"><div class="panel"><div class="sub" style="padding-left:0">LOGIN · PENERBITAN BERITA</div><p class="muted">Login memakai akun email/password Firebase Authentication. UID akun harus terdaftar di koleksi admins dengan enabled=true. Jangan bagikan password.</p><div class="card"><input class="field" id="admin-email" type="email" placeholder="Email admin"><input class="field" id="admin-password" type="password" placeholder="Password admin" style="margin-top:8px"><div class="row" style="margin-top:8px"><button class="action primary" id="admin-login" type="button">Login</button><button class="action" id="admin-logout" type="button">Logout</button></div><div id="admin-status" class="statusline"></div></div><form id="admin-news-form" class="card" style="display:none"><input class="field" id="an-title-id" placeholder="Judul berita (Indonesia)" required><input class="field" id="an-title-en" placeholder="News title (English)"><textarea class="field" id="an-desc-id" placeholder="Ringkasan Indonesia" rows="3" style="margin-top:8px"></textarea><textarea class="field" id="an-desc-en" placeholder="English summary" rows="3" style="margin-top:8px"></textarea><input class="field" id="an-image" type="url" placeholder="URL gambar https://..." style="margin-top:8px"><input class="field" id="an-link" type="url" placeholder="URL sumber berita https://..." style="margin-top:8px" required><label class="muted" style="display:block;margin:8px 0"><input type="checkbox" id="an-notify" checked> Kirim notifikasi saat diterbitkan</label><button class="action primary" type="submit">Terbitkan berita</button></form><div id="admin-news-list"></div></div></section>
+</div>
 <div id="warning-modal" class="warning-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="warning-title">
   <div class="warning-box">
     <button id="warning-close" class="warning-close" type="button" aria-label="Tutup peringatan">×</button>
@@ -213,13 +213,13 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("warning-modal")
 
 function safeLang(){try{return localStorage.getItem("tg_lang")==="en"?"en":"id"}catch(e){return "id"}}
 let LANG=safeLang();
-// Server waktu aplikasi: jam utama mengikuti zona waktu negara pilihan, sedangkan jam bursa di Jam Global tetap memakai zona waktu bursa masing-masing.
+// Server waktu aplikasi: SELURUH jam yang ditampilkan, termasuk jam saat ini dan jam buka/tutup bursa, dikonversi ke zona waktu server terpilih. Status buka/tutup tetap dihitung dari zona waktu asli bursa.
 const APP_SERVERS=[
  {k:"id",flag:"🇮🇩",id:"Indonesia",en:"Indonesia",tz:"Asia/Jakarta"},{k:"us",flag:"🇺🇸",id:"Amerika",en:"United States",tz:"America/New_York"},{k:"cn",flag:"🇨🇳",id:"China",en:"China",tz:"Asia/Shanghai"},{k:"uk",flag:"🇬🇧",id:"Inggris",en:"United Kingdom",tz:"Europe/London"},{k:"sg",flag:"🇸🇬",id:"Singapura",en:"Singapore",tz:"Asia/Singapore"},{k:"tw",flag:"🇹🇼",id:"Taiwan",en:"Taiwan",tz:"Asia/Taipei"},{k:"jp",flag:"🇯🇵",id:"Jepang",en:"Japan",tz:"Asia/Tokyo"},{k:"in",flag:"🇮🇳",id:"India",en:"India",tz:"Asia/Kolkata"},{k:"hk",flag:"🇭🇰",id:"Hong Kong",en:"Hong Kong",tz:"Asia/Hong_Kong"},{k:"de",flag:"🇩🇪",id:"Jerman",en:"Germany",tz:"Europe/Berlin"},{k:"ch",flag:"🇨🇭",id:"Swiss",en:"Switzerland",tz:"Europe/Zurich"},{k:"fr",flag:"🇫🇷",id:"Prancis",en:"France",tz:"Europe/Paris"},{k:"it",flag:"🇮🇹",id:"Italia",en:"Italy",tz:"Europe/Rome"},{k:"ru",flag:"🇷🇺",id:"Rusia",en:"Russia",tz:"Europe/Moscow"},{k:"au",flag:"🇦🇺",id:"Australia",en:"Australia",tz:"Australia/Sydney"},{k:"sa",flag:"🇸🇦",id:"Arab Saudi",en:"Saudi Arabia",tz:"Asia/Riyadh"},{k:"ae",flag:"🇦🇪",id:"UEA",en:"United Arab Emirates",tz:"Asia/Dubai"}
 ];
 let APP_SERVER=APP_SERVERS.find(x=>x.k===safeGet("tg_server","id"))||APP_SERVERS[0];
 function updateAppServerClock(){const el=$("server-time");if(!el)return;const now=new Date(),t=new Intl.DateTimeFormat(LANG==="id"?"id-ID":"en-US",{timeZone:APP_SERVER.tz,hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false}).format(now);el.textContent=`${APP_SERVER.flag} ${APP_SERVER.k.toUpperCase()} ${t}`;el.title=`${LANG==="id"?APP_SERVER.id:APP_SERVER.en} · ${APP_SERVER.tz}`;const card=$("selected-server-clock");if(card)card.textContent=new Intl.DateTimeFormat(LANG==="id"?"id-ID":"en-US",{timeZone:APP_SERVER.tz,dateStyle:"full",timeStyle:"medium"}).format(now);}
-$("server-select").value=APP_SERVER.k;$("server-select").addEventListener("change",e=>{APP_SERVER=APP_SERVERS.find(x=>x.k===e.target.value)||APP_SERVERS[0];safeSet("tg_server",APP_SERVER.k);updateAppServerClock();if(tab==="jam")renderWorldClocks();});
+$("server-select").value=APP_SERVER.k;$("server-select").addEventListener("change",e=>{APP_SERVER=APP_SERVERS.find(x=>x.k===e.target.value)||APP_SERVERS[0];safeSet("tg_server",APP_SERVER.k);updateAppServerClock();tick();if(tab==="jam")renderWorldClocks();});
 updateAppServerClock();setInterval(updateAppServerClock,1000);
 
 const base = {colorTheme:"dark", locale:LANG, isTransparent:true, width:"100%", height:"100%"};
@@ -341,7 +341,7 @@ const R = {
   chart: () => chartGo(cur.df)
 };
 
-const TABS = [["pasar","Pasar"],["berita","Berita"],["alert","Alert"],["kurs","Kurs"],["harga","Harga Aset"],["jam","Jam Global"],["owners","Pemilik"],["watch","Watchlist"],["saring","Saring"],["sektor","Sektor"],["dividen","Dividen"],["etf","ETF"],["chart","Chart"],["admin","Admin"]];
+const TABS = [["pasar","Pasar"],["berita","Berita"],["alert","Alert"],["kurs","Kurs"],["harga","Harga Aset"],["jam","Jam Global"],["owners","Pemilik"],["watch","Watchlist"],["saring","Saring"],["sektor","Sektor"],["dividen","Dividen"],["etf","ETF"],["chart","Chart"],["admin","Login"]];
 function show(k) {
   tab = k;
   try { localStorage.setItem("tg_tab", k); } catch(e) {}
@@ -369,11 +369,12 @@ $("cari").onclick = () => {
 
 // Status bursa negara terpilih (perkiraan: tanpa jeda siang & hari libur bursa)
 function tick() {
-  if (cur.a) { const x=marketClock(cur); $("st").innerHTML = `${cur.f} ${cur.n}<br><i class="${x.open?"buka":"tutup"}">${cur.k==="crypto"?"24/7":(x.open?"BUKA · 24/5":"TUTUP · 24/5")}</i>`; applyLanguage(); return; }
+  const serverNow=fmtServerTime(new Date(),false);
+  if (cur.a) { const x=marketClock(cur); $("st").innerHTML = `${cur.f} ${cur.n}<br>${serverNow} · ${APP_SERVER.k.toUpperCase()} <i class="${x.open?"buka":"tutup"}">${cur.k==="crypto"?"24/7":(x.open?"BUKA · 24/5":"TUTUP · 24/5")}</i>`; applyLanguage(); return; }
   const p = Object.fromEntries(new Intl.DateTimeFormat("en-GB", {timeZone:cur.tz, weekday:"short", hour:"2-digit", minute:"2-digit", hour12:false})
     .formatToParts(new Date()).map(x => [x.type, x.value]));
   const m = p.hour * 60 + +p.minute, open = !["Sat","Sun"].includes(p.weekday) && m >= cur.h[0] && m < cur.h[1];
-  $("st").innerHTML = `${cur.f} ${p.hour}:${p.minute} waktu lokal<br>Bursa <i class="${open ? "buka" : "tutup"}">${open ? "BUKA" : "TUTUP"}</i>`;applyLanguage();
+  $("st").innerHTML = `${cur.f} ${serverNow} · ${APP_SERVER.k.toUpperCase()}<br>Bursa <i class="${open ? "buka" : "tutup"}">${open ? "BUKA" : "TUTUP"}</i>`;applyLanguage();
 }
 // ---- Penyimpanan sesi ringan: halaman boleh dimuat ulang, pilihan tetap dipulihkan.
 function safeGet(k, fallback){try{const v=localStorage.getItem(k);return v===null?fallback:JSON.parse(v)}catch(e){return fallback}}
@@ -392,39 +393,60 @@ const SPLIT_SESSIONS={
  tw:[[540,810]], my:[[540,750],[870,1020]], th:[[600,750],[870,990]],
  vn:[[540,690],[780,900]]
 };
+function zonedParts(tz, date){
+ const ps=new Intl.DateTimeFormat("en-GB",{timeZone:tz,year:"numeric",month:"2-digit",day:"2-digit",weekday:"short",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"}).formatToParts(date);
+ return Object.fromEntries(ps.map(x=>[x.type,x.value]));
+}
+// Ubah tanggal-jam dinding pada zona asal menjadi timestamp absolut, lalu tampilkan di zona server.
+function wallTimeToDate(tz, y, mo, d, minutes){
+ const hh=Math.floor(minutes/60), mm=minutes%60;
+ let guess=Date.UTC(y,mo-1,d,hh,mm,0);
+ for(let i=0;i<3;i++){
+  const q=zonedParts(tz,new Date(guess));
+  const represented=Date.UTC(+q.year,+q.month-1,+q.day,+q.hour,+q.minute,0);
+  const wanted=Date.UTC(y,mo-1,d,hh,mm,0);
+  guess+=wanted-represented;
+ }
+ return new Date(guess);
+}
+function fmtServerTime(date, withDate=false){
+ return new Intl.DateTimeFormat(LANG==="id"?"id-ID":"en-US",withDate?{timeZone:APP_SERVER.tz,dateStyle:"medium",timeStyle:"short"}:{timeZone:APP_SERVER.tz,hour:"2-digit",minute:"2-digit",hour12:false}).format(date);
+}
 function marketClock(m){
+ const now=new Date();
  if(m.a){
-  if(m.k==="crypto") return {time:"24 jam",date:"Global",open:true,schedule:"24/7",detail:"Pasar kripto umumnya berjalan 24 jam sehari, 7 hari seminggu."};
+  if(m.k==="crypto") return {time:fmtServerTime(now,true),date:APP_SERVER.tz,open:true,schedule:"24/7",detail:"Pasar kripto umumnya berjalan 24 jam sehari, 7 hari seminggu."};
   const ny=partsAt("America/New_York"), dow=ny.weekday, mins=Number(ny.hour)*60+Number(ny.minute);
   const fxOpen=!(dow==="Sat" || (dow==="Sun" && mins<17*60) || (dow==="Fri" && mins>=17*60));
-  return {time:ny.hour+":"+ny.minute+":"+ny.second,date:"Waktu New York",open:fxOpen,schedule:"Minggu 17:00 – Jumat 17:00 (New York)",detail:"Jam forex bersifat umum; tiap broker dan instrumen dapat berbeda."};
+  return {time:fmtServerTime(now,true),date:APP_SERVER.tz,open:fxOpen,schedule:"Minggu 17:00 – Jumat 17:00 (New York)",detail:"Jam forex bersifat umum; tiap broker dan instrumen dapat berbeda."};
  }
- const p=partsAt(m.tz), mins=Number(p.hour)*60+Number(p.minute), day=p.weekday;
+ const p=zonedParts(m.tz,now), mins=Number(p.hour)*60+Number(p.minute), day=p.weekday;
  const weekend=["Sat","Sun"].includes(day);
  let sessions=(m.sessionsByDay&&m.sessionsByDay[day]) || (m.sessions ? m.sessions : (SPLIT_SESSIONS[m.k] ? SPLIT_SESSIONS[m.k] : [m.h]));
  if(weekend)sessions=[];
  const active=sessions.find(([a,b])=>mins>=a&&mins<b);
  const next=sessions.find(([a])=>a>mins);
  let detail="";
- if(active){detail="Sesi perdagangan sedang berlangsung.";}
- else if(next){detail="Sesi berikutnya mulai pukul "+fmtClockMinutes(next[0])+" waktu lokal.";}
- else if(sessions.length && mins>=sessions[sessions.length-1][1]){detail="Perdagangan hari ini telah selesai.";}
- else if(weekend){detail="Akhir pekan; bursa reguler tutup.";}
- else {detail="Di luar jam perdagangan reguler atau sedang jeda sesi.";}
- const schedule=sessions.length?sessions.map(([a,b])=>fmtClockMinutes(a)+"–"+fmtClockMinutes(b)).join(" · "):(m.sessionsByDay?"Tidak ada sesi hari ini":"—");
+ if(active)detail="Sesi perdagangan sedang berlangsung.";
+ else if(next)detail="Sesi berikutnya mulai pukul "+fmtServerTime(wallTimeToDate(m.tz,+p.year,+p.month,+p.day,next[0]))+" waktu server.";
+ else if(sessions.length&&mins>=sessions[sessions.length-1][1])detail="Perdagangan hari ini telah selesai.";
+ else if(weekend)detail="Akhir pekan; bursa reguler tutup.";
+ else detail="Di luar jam perdagangan reguler atau sedang jeda sesi.";
+ const toServer=t=>fmtServerTime(wallTimeToDate(m.tz,+p.year,+p.month,+p.day,t));
+ const schedule=sessions.length?sessions.map(([a,b])=>toServer(a)+"–"+toServer(b)).join(" · "):(m.sessionsByDay?"Tidak ada sesi hari ini":"—");
  const first=sessions.length?sessions[0][0]:null,last=sessions.length?sessions[sessions.length-1][1]:null;
-  return {time:p.hour+":"+p.minute+":"+p.second,date:new Intl.DateTimeFormat(LANG==="id"?"id-ID":"en-US",{timeZone:m.tz,dateStyle:"medium"}).format(new Date()),open:!!active,schedule,detail,weekday:day,
-   openAt:first===null?"—":fmtClockMinutes(first),closeAt:last===null?"—":fmtClockMinutes(last),
-   holiday:weekend?"Akhir pekan":(sessions.length?"Kalender hari libur khusus tidak terhubung":"Tidak ada sesi reguler hari ini")};
+ return {time:fmtServerTime(now,true),date:APP_SERVER.tz,open:!!active,schedule,detail,weekday:day,
+  openAt:first===null?"—":toServer(first),closeAt:last===null?"—":toServer(last),
+  holiday:weekend?"Akhir pekan":(sessions.length?"Kalender hari libur khusus tidak terhubung":"Tidak ada sesi reguler hari ini")};
 }
 function renderWorldClocks(){
- const host=$("world-clocks"); if(!host)return;
+ const host=$("world-clocks");if(!host)return;
  const appNow=new Intl.DateTimeFormat(LANG==="id"?"id-ID":"en-US",{timeZone:APP_SERVER.tz,dateStyle:"full",timeStyle:"medium"}).format(new Date());
- const appTitle=LANG==="id"?"SERVER APLIKASI TERPILIH":"SELECTED APPLICATION SERVER";
- const selectedCard=`<div class="sub" style="grid-column:1/-1;padding-left:0">${appTitle}</div><div class="market-card" style="grid-column:1/-1;border-color:var(--ac)"><strong>${APP_SERVER.flag} ${LANG==="id"?APP_SERVER.id:APP_SERVER.en}</strong><div class="time" id="selected-server-clock">${appNow}</div><div class="muted">${APP_SERVER.tz} · ${LANG==="id"?"Jam aplikasi mengikuti server ini. Jam bursa pada kartu lain tetap memakai zona waktu bursa masing-masing.":"Application time follows this server. Each exchange card keeps its own local timezone."}</div></div>`;
+ const appTitle=LANG==="id"?"WAKTU SERVER TERPILIH":"SELECTED SERVER TIME";
+ const selectedCard=`<div class="sub" style="grid-column:1/-1;padding-left:0">${appTitle}</div><div class="market-card" style="grid-column:1/-1;border-color:var(--ac)"><strong>${APP_SERVER.flag} ${LANG==="id"?APP_SERVER.id:APP_SERVER.en}</strong><div class="time" id="selected-server-clock">${appNow}</div><div class="muted">${APP_SERVER.tz} · ${LANG==="id"?"SEMUA jam pada website, termasuk jam buka/tutup bursa, ditampilkan menurut waktu server ini. Status pasar tetap mengikuti jadwal asli bursa.":"ALL website times, including exchange open/close times, are displayed in this server timezone. Market status still follows each exchange's actual schedule."}</div></div>`;
  const regionOrder=["Asia","Europe","Amerika & Oseania","Afrika & Timur Tengah","Aset 24 jam"];
- const region=m=>m.a?(m.k==="crypto"?"Aset 24 jam":"Aset 24 jam"):(["Asia/Tokyo","Asia/Seoul","Asia/Shanghai","Asia/Hong_Kong","Asia/Taipei","Asia/Singapore","Asia/Kuala_Lumpur","Asia/Bangkok","Asia/Ho_Chi_Minh","Asia/Kolkata","Asia/Jakarta","Asia/Manila"].includes(m.tz)?"Asia":(["Europe/London","Europe/Berlin","Europe/Paris","Europe/Rome","Europe/Stockholm","Europe/Istanbul","Europe/Zurich","Europe/Amsterdam","Europe/Madrid"].includes(m.tz)?"Europe":(["Africa/Johannesburg","Asia/Riyadh","Asia/Dubai"].includes(m.tz)?"Afrika & Timur Tengah":"Amerika & Oseania")));
- host.innerHTML=selectedCard+regionOrder.map(r=>{const list=ALL.filter(m=>region(m)===r);if(!list.length)return "";return `<div class="sub" style="grid-column:1/-1;padding-left:0">${r.toUpperCase()}</div>`+list.map(m=>{const x=marketClock(m);return `<div class="market-card"><div class="row" style="justify-content:space-between"><strong>${m.f} ${LANG==="en"?(COUNTRY_EN[m.n]||m.n):m.n}</strong><span class="badge ${x.open?"open":"closed"}">${x.open?"BUKA":"TUTUP"}</span></div><div class="time">${x.time}</div><div class="muted">${x.date} · ${m.tz||"Global"}</div><div class="muted">Jam buka: <strong>${x.openAt||"—"}</strong> · Jam tutup: <strong>${x.closeAt||"—"}</strong></div><div class="muted">Sesi: ${x.schedule}</div><div class="muted">Libur: ${x.holiday||"Periksa kalender resmi bursa"}</div><div class="muted" style="margin-top:5px">${x.detail||""}</div></div>`}).join("")}).join("");applyLanguage();
+ const region=m=>m.a?"Aset 24 jam":(["Asia/Tokyo","Asia/Seoul","Asia/Shanghai","Asia/Hong_Kong","Asia/Taipei","Asia/Singapore","Asia/Kuala_Lumpur","Asia/Bangkok","Asia/Ho_Chi_Minh","Asia/Kolkata","Asia/Jakarta","Asia/Manila"].includes(m.tz)?"Asia":(["Europe/London","Europe/Berlin","Europe/Paris","Europe/Rome","Europe/Stockholm","Europe/Istanbul","Europe/Zurich","Europe/Amsterdam","Europe/Madrid"].includes(m.tz)?"Europe":(["Africa/Johannesburg","Asia/Riyadh","Asia/Dubai"].includes(m.tz)?"Afrika & Timur Tengah":"Amerika & Oseania")));
+ host.innerHTML=selectedCard+regionOrder.map(r=>{const list=ALL.filter(m=>region(m)===r);if(!list.length)return "";return `<div class="sub" style="grid-column:1/-1;padding-left:0">${r.toUpperCase()}</div>`+list.map(m=>{const x=marketClock(m);return `<div class="market-card"><div class="row" style="justify-content:space-between"><strong>${m.f} ${LANG==="en"?(COUNTRY_EN[m.n]||m.n):m.n}</strong><span class="badge ${x.open?"open":"closed"}">${x.open?"BUKA":"TUTUP"}</span></div><div class="time">${x.time}</div><div class="muted">${x.date} · ${APP_SERVER.tz}</div><div class="muted">Jam buka: <strong>${x.openAt||"—"}</strong> · Jam tutup: <strong>${x.closeAt||"—"}</strong></div><div class="muted">Sesi: ${x.schedule}</div><div class="muted">Libur: ${x.holiday||"Periksa kalender resmi bursa"}</div><div class="muted" style="margin-top:5px">${x.detail||""}</div></div>`}).join("")}).join("");applyLanguage();
 }
 
 // ---- Watchlist: pencarian kode/nama dari katalog populer + input simbol TradingView
