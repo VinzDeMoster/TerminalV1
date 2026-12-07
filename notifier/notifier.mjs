@@ -38,7 +38,8 @@ function parse(body, src, kind) {
   }).filter(x => x.title && /^https?:\/\//.test(x.link));
 }
 async function push(tokens, title, body, link, image = "") {
-  if (!tokens?.length) return { success: 0, failure: 0 };
+  tokens = [...new Set((tokens || []).filter(t => typeof t === "string" && t.trim()))];
+  if (!tokens.length) return { success: 0, failure: 0 };
   let success = 0, failure = 0;
   for (let i = 0; i < tokens.length; i += 500) {
     const chunk = tokens.slice(i, i + 500);
