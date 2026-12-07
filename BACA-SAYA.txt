@@ -73,3 +73,10 @@ FITUR TAMBAHAN (PAKET INI)
 - Berita admin disimpan di koleksi newsAdmin. Isi judul/ringkasan Indonesia dan Inggris, URL gambar HTTPS dan URL sumber HTTPS. Pengiriman notifikasi dilakukan oleh notifier saat siklus berikutnya. Bahasa notifikasi mengikuti preferensi pengguna.
 - Firestore Rules paket ini menambahkan akses newsAdmin hanya untuk UID yang terdaftar aktif pada admins. Jangan memberi akses admin kepada akun yang tidak dipercaya.
 - Gambar push memerlukan URL gambar publik HTTPS yang dapat diakses perangkat.
+
+
+BERITA GLOBAL & PUSH
+- Feed mencari berita pasar keuangan, ekonomi, bank sentral, perang/geopolitik, teknologi, energi/komoditas, perdagangan, dan peristiwa dunia lewat Google News RSS tanpa daftar penerbit yang dibatasi aplikasi. Cakupan tetap bergantung pada artikel yang terindeks; tidak ada feed yang menjamin seluruh media di dunia.
+- Untuk menerima berita dari media internasional, buka tab Alert > Jenis berita > pilih “Berita global: media internasional + sumber resmi”. Pilihan “sumber resmi saja” hanya mengirim pengumuman institusi resmi.
+- Diagnostik: tail -n 50 ~/notifier/notifier.log. Cari baris [CYCLE], [NEWS], [FCM], [ADMIN NEWS], atau error. Jangan pernah membagikan kunci.json, token, atau isi .env.
+- GitHub Actions workflow hanya manual (workflow_dispatch). Termux menjadi notifier otomatis. Kunci Firestore mencegah dua worker menjalankan pengiriman pada siklus yang sama.
