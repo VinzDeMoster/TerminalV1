@@ -166,8 +166,11 @@ body.warning-open{overflow:hidden}
     <div class="sub">ALERT HARGA & PERGERAKAN</div>
     <form id="al-form" class="card al-card">
       <input class="field" id="al-sym" placeholder="Simbol: NASDAQ:AAPL, TSE:7203, BINANCE:BTCUSDT, FX:EURUSD" required>
-      <div class="al-row"><select class="field" id="al-type"><option value="above">Harga naik ke ≥</option><option value="below">Harga turun ke ≤</option><option value="up_pct">Naik ≥ % hari ini</option><option value="dn_pct">Turun ≥ % hari ini</option></select>
-      <input class="field" id="al-val" type="number" step="any" min="0" placeholder="Nilai" required><button class="action primary">＋ Pasang alert</button></div>
+      <div class="al-row"><select class="field" id="al-type"><option value="from_dn">Turun X% dari harga acuan</option><option value="from_up">Naik X% dari harga acuan</option><option value="from_both">Naik/turun X% dari harga acuan</option><option value="above">Harga naik ke ≥</option><option value="below">Harga turun ke ≤</option><option value="up_pct">Naik ≥ % hari ini</option><option value="dn_pct">Turun ≥ % hari ini</option></select>
+      <input class="field" id="al-val" type="number" step="any" min="0" placeholder="Nilai" required>
+      <input class="field" id="al-ref" type="number" step="any" min="0" style="grid-column:1/-1">
+      <div class="muted" id="al-hint" style="grid-column:1/-1;font-size:11px"></div>
+      <button class="action primary">＋ Pasang alert</button></div>
     </form>
     <div class="statusline" id="al-status"></div><div id="al-list" class="card al-card"></div>
     <div class="sub">NOTIFIKASI JAM BURSA</div>
@@ -480,7 +483,7 @@ async function loadNews(notifyNew=false){
   const feeds=await Promise.all(topics.map(async q=>{const r=await fetch(RSS_PROXY+encodeURIComponent(feedUrl(q)),{cache:"no-store"});if(!r.ok)throw new Error("RSS "+r.status);const j=await r.json();if(j.status!=="ok")throw new Error(j.message||"Feed unavailable");return j.items||[];}));
   const idOf=x=>x.guid||x.link||x.title,dup=new Set();
   const items=feeds.flat().filter(x=>{const id=idOf(x);if(dup.has(id))return false;dup.add(id);return true;}).sort((a,b)=>(pd(b.pubDate)||0)-(pd(a.pubDate)||0));
-  if(!items.length)throw new Error(tr("No articles found"));
+  if(!items.length)throw new Error(T2("Tidak ada artikel ditemukan","No articles found for this category"));
   $("news-list").innerHTML=items.map(newsRow).join("");$("side-list").innerHTML=items.slice(0,60).map(newsRow).join("");
   if(!newsInitialized){items.forEach(x=>seenNews.add(idOf(x)));newsInitialized=true;}
   else if(notifyNew&&!PUSH_ON){items.filter(x=>!seenNews.has(idOf(x))).slice(0,3).forEach(x=>sendNewsNotification({id:idOf(x),title:x.title,source:x.author||x.source,link:x.link}));items.forEach(x=>seenNews.add(idOf(x)));}
@@ -753,6 +756,7 @@ Object.assign(DICT.en,{
 "Jenis berita":"News type","＋ Pasang alert":"＋ Set alert",
 "Dicek tiap ±5 menit, jadi bisa terlambat. Harga dari Yahoo Finance. Bukan saran investasi.":"Checked about every 5 minutes, so it can arrive late. Prices from Yahoo Finance. Not investment advice."
 });
+delete DICT.en["No articles found"];
 DICT.en=Object.fromEntries(Object.entries(DICT.en).sort((a,b)=>b[0].length-a[0].length));
 function T2(a,b){return LANG==="en"?b:a;}
 function tr(k){if(LANG==="en")return DICT.en[k]||k;return ID_EXTRA[k]||Object.entries(DICT.en).find(([id,en])=>en===k)?.[0]||k;}
@@ -762,7 +766,7 @@ function applyLanguage(){
  $("warning-message").textContent=LANG==="en"?"Prices from TradingView (some exchanges are delayed). News is curated from trusted publishers, but is not independently fact-checked. Hours follow each exchange's local time zone and regular session; special holiday calendars should be confirmed on the exchange's official website. This is not investment advice.":WARNING_TEXT_ID;
  $("warning-extra").textContent=LANG==="en"?"Information on this website is general and may change. Recheck data and official sources before making decisions.":"Informasi di website ini bersifat umum dan dapat berubah. Periksa kembali data serta sumber resmi sebelum mengambil keputusan.";
  $("warning-disable-label").textContent=LANG==="en"?"Do not show this warning again":"Jangan tampilkan peringatan ini lagi";
- $("quick-news").textContent=LANG==="en"?"NEWS":"BERITA";$("nav").innerHTML=TABS.map(([k,l])=>`<button data-k="${k}" class="${tab===k?"on":""}">${tr(l)}</button>`).join("");
+ $("quick-news").textContent=LANG==="en"?"NEWS":"BERITA";$("nav").innerHTML=TABS.map(([k,l])=>`<button data-k="${k}" class="${tab===k?"on":""}">${l}</button>`).join("");
  $("chips").innerHTML=ALL.map(m=>`<button data-m="${m.k}" class="${m.k===cur.k?"on":""}">${m.f} ${LANG==="en"?(COUNTRY_EN[m.n]||m.n):m.n}</button>`).join("");
  const categoryNames={world:"Seluruh dunia",business:"Bisnis & pasar",technology:"Teknologi",economy:"Ekonomi",asia:"Asia",europe:"Eropa",americas:"Amerika",africa:"Afrika & Timur Tengah"};if($("news-category"))Array.from($("news-category").options).forEach(o=>o.textContent=tr(categoryNames[o.value]||o.textContent));
  const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while(n=walker.nextNode()){if(n.__originalText===undefined)n.__originalText=n.nodeValue;let v=n.__originalText;if(LANG==="en"){for(const [id,en] of Object.entries(DICT.en)){if(id&&v.includes(id))v=v.split(id).join(en);}}n.nodeValue=v;}
@@ -771,7 +775,7 @@ function applyLanguage(){
  if($("warning-close"))$("warning-close").setAttribute("aria-label",LANG==="en"?"Close warning":"Tutup peringatan");
  if($("language"))$("language").value=LANG;
  pushUI();
- if($ ("al-type")){const labels=LANG==="en"?["Price rises to ≥","Price falls to ≤","Up ≥ % today","Down ≥ % today"]:["Harga naik ke ≥","Harga turun ke ≤","Naik ≥ % hari ini","Turun ≥ % hari ini"];Array.from($("al-type").options).forEach((o,i)=>o.textContent=labels[i]||o.textContent);}
+ if($("al-type")){const labels=LANG==="en"?["Falls X% from reference price","Rises X% from reference price","Rises/falls X% from reference","Price rises to ≥","Price falls to ≤","Up ≥ % today","Down ≥ % today"]:["Turun X% dari harga acuan","Naik X% dari harga acuan","Naik/turun X% dari harga acuan","Harga naik ke ≥","Harga turun ke ≤","Naik ≥ % hari ini","Turun ≥ % hari ini"];Array.from($("al-type").options).forEach((o,i)=>o.textContent=labels[i]||o.textContent);}
  if($("cari"))$("cari").textContent=LANG==="en"?"Open":"Buka";
  if($("asset-search"))$("asset-search").textContent=LANG==="en"?"Show price":"Lihat harga";
  if($("owner-search-btn"))$("owner-search-btn").textContent=LANG==="en"?"Search":"Cari";
@@ -894,6 +898,57 @@ applyLanguage=function(){
   if(!first&&FB_ON&&PUSH_ON)fb().then(f=>f.Fs.setDoc(uref(f),{lang:LANG},{merge:true})).catch(()=>{});}
 };
 mkRender();
+
+// ===== Alert: berulang otomatis + persen dari harga acuan =====
+function alUI(){
+ const v=$("al-type").value,pctRef=v.startsWith("from_"),en=LANG==="en";
+ $("al-ref").style.display=pctRef?"":"none";
+ $("al-ref").placeholder=en?"Reference price (optional; empty = current price)":"Harga acuan (opsional; kosong = harga sekarang)";
+ $("al-hint").textContent=pctRef
+  ?(en?"Enter a percent (e.g. 10). The reference is the price when you set the alert (or enter your own). After each notification the reference moves to that price and the alert stays active.":"Isi persen (mis. 10). Acuan = harga saat alert dipasang (atau isi sendiri). Setiap kali notif muncul, acuan pindah ke harga itu dan alert tetap aktif.")
+  :v.endsWith("_pct")
+   ?(en?"Enter today's percent change. At most one notification per day; active again tomorrow.":"Isi persen perubahan hari ini. Maksimal satu notif per hari, aktif lagi besok.")
+   :(en?"Enter the target price. Notifies when crossed and re-arms automatically when the price crosses back.":"Isi harga target. Notif saat harga melewati target, lalu aktif lagi otomatis saat harga kembali melewatinya.");
+}
+$("al-type").onchange=alUI;
+const AL_RULE=()=>LANG==="en"?{from_dn:"falls ",from_up:"rises ",from_both:"rises/falls ",above:"price ≥ ",below:"price ≤ ",up_pct:"up ≥ ",dn_pct:"down ≥ "}:{from_dn:"turun ",from_up:"naik ",from_both:"naik/turun ",above:"harga ≥ ",below:"harga ≤ ",up_pct:"naik ≥ ",dn_pct:"turun ≥ "};
+function drawAlerts(){
+ const en=LANG==="en",RL=AL_RULE();
+ $("al-list").innerHTML=ALERTS.map(a=>{
+  const pctRef=String(a.type).startsWith("from_"),daily=String(a.type).endsWith("_pct");
+  const rule=(RL[a.type]||"")+esc(a.val)+(pctRef?(en?"% from reference":"% dari acuan"):daily?(en?"% today":"% hari ini"):"");
+  const info=[a.active?(en?"● ACTIVE":"● AKTIF"):(en?"❚❚ PAUSED":"❚❚ DIJEDA")];
+  if(pctRef)info.push(a.ref>0?(en?"reference ":"acuan ")+esc(+(+a.ref).toPrecision(6)):(en?"reference: current price (next check)":"acuan: harga sekarang (cek berikutnya)"));
+  if(a.last!=null)info.push((en?"last ":"terakhir ")+esc(a.last));
+  if(a.count)info.push(a.count+"× "+(en?"triggered":"terpicu")+(a.firedAt?" · "+new Date(a.firedAt).toLocaleString():""));
+  return `<div class="watch-row"><div><b>${esc(a.sym)}</b> <span class="muted">${rule}</span><div class="muted">${info.join(" · ")}</div></div><div class="row">${pctRef?`<button class="small-btn" data-a="reset" data-id="${a.id}">${en?"Reset ref.":"Reset acuan"}</button>`:""}<button class="small-btn" data-a="${a.active?"pause":"resume"}" data-id="${a.id}">${a.active?(en?"Pause":"Jeda"):(en?"Resume":"Lanjut")}</button><button class="small-btn" data-a="del" data-id="${a.id}">${en?"Remove":"Hapus"}</button></div></div>`;
+ }).join("")||`<div class="muted">${en?"No alerts yet.":"Belum ada alert."}</div>`;
+}
+$("al-form").onsubmit=async e=>{
+ e.preventDefault();
+ if(!FB_ON)return toast(T2("Isi konfigurasi Firebase dulu (lihat BACA-SAYA.txt)","Fill in the Firebase config first (see README.txt)"));
+ const type=$("al-type").value,sym=normalizeAssetSymbol($("al-sym").value),val=parseFloat($("al-val").value),pctRef=type.startsWith("from_"),ref=parseFloat($("al-ref").value);
+ if(!sym||!(val>0))return toast(T2("Isi simbol dan nilai alert","Enter a symbol and an alert value"));
+ if(pctRef&&type!=="from_up"&&val>=100)return toast(T2("Persen turun harus di bawah 100","A falling percent must be below 100"));
+ try{
+  const f=await fb(),doc={uid:f.auth.currentUser.uid,sym,type,val,active:true,created:Date.now(),count:0};
+  if(pctRef&&ref>0){doc.ref=ref;doc.refAuto=false;}
+  await f.Fs.addDoc(f.Fs.collection(f.db,"alerts"),doc);$("al-form").reset();alUI();
+  toast(PUSH_ON?T2("Alert dipasang ✔ (aktif terus, tidak perlu dinyalakan ulang)","Alert set ✔ (stays active, no need to re-enable)"):T2("Alert tersimpan. Aktifkan push agar notifikasinya sampai ke HP.","Alert saved. Enable push so notifications reach your phone."));
+ }catch(err){toast(T2("Gagal menyimpan: ","Failed to save: ")+(err.code||err.message));}
+};
+$("al-list").onclick=async e=>{
+ const b=e.target.closest("button");if(!b)return;
+ try{const f=await fb(),r=f.Fs.doc(f.db,"alerts",b.dataset.id),a=b.dataset.a;
+  if(a==="del")await f.Fs.deleteDoc(r);
+  else if(a==="pause")await f.Fs.updateDoc(r,{active:false});
+  else if(a==="resume")await f.Fs.updateDoc(r,{active:true,latched:false,ref:f.Fs.deleteField()});
+  else if(a==="reset"){await f.Fs.updateDoc(r,{ref:f.Fs.deleteField(),refAuto:true});toast(T2("Acuan akan diganti dengan harga sekarang pada pengecekan berikutnya","The reference will be replaced with the current price at the next check"));}
+ }catch(err){toast(T2("Gagal: ","Failed: ")+(err.code||err.message));}
+};
+let alLang=null;const _al2=applyLanguage;applyLanguage=function(){_al2();alUI();if(alLang!==LANG){alLang=LANG;drawAlerts();}};
+const _ra2=R.alert;R.alert=()=>{_ra2();alUI();};
+alUI();
 
 // Simpan tab dan pulihkan setelah refresh. Refresh tidak bisa dicegah sepenuhnya oleh browser.
 const savedTab=(()=>{try{return localStorage.getItem("tg_tab")}catch(e){return null}})();

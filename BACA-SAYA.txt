@@ -54,3 +54,14 @@ NOTIFIKASI JAM BURSA (baru)
   harus diupload ulang ke GitHub. Pastikan push sudah aktif di perangkatmu.
   Server mengecek tiap ~5 menit; notifikasi yang terlambat lebih dari 12 menit dilewati.
   Hari libur bursa belum ikut dihitung, jadi di hari libur notifikasi bisa tetap terkirim.
+
+ALERT HARGA (diperbarui)
+  - Alert TIDAK mati setelah notifikasi; tetap aktif dan tidak perlu dinyalakan ulang.
+  - "Turun/Naik X% dari harga acuan": acuan = harga saat alert dipasang (otomatis, atau isi sendiri).
+    Setelah notif, acuan pindah ke harga itu. Contoh acuan 600 dan turun 10%: notif di 540, lalu
+    berikutnya di 486, dst. Jika acuan diisi 600 padahal harga sekarang 540, notif langsung terkirim.
+  - "Harga naik ke / turun ke": notif saat harga melewati target, aktif lagi otomatis saat harga
+    kembali ke sisi sebelumnya.
+  - "Naik/Turun % hari ini": maksimal satu notif per hari, aktif lagi besok.
+  - Tombol: Reset acuan (acuan = harga sekarang), Jeda/Lanjut, Hapus.
+  - File yang berubah di pembaruan ini: index.html dan notifier/notifier.mjs.
