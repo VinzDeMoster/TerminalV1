@@ -29,13 +29,14 @@ function parse(body, src, kind) {
     const t = Date.parse(txt(i.pubDate ?? i.published ?? i.updated));
     let title = txt(i.title), s = src;
     if (kind === "media") { const k = title.lastIndexOf(" - "); if (k > 15) { s = txt(i.source) || title.slice(k + 3); title = title.slice(0, k); } }
-    return { id: link || title, title, link, t: isNaN(t) ? Date.now() : t, src: s, kind };
+    const image = txt(i.enclosure?.url || i["media:content"]?.["@_url"] || i["media:thumbnail"]?.["@_url"] || i.image?.url || "");
+    return { id: link || title, title, link, image, t: isNaN(t) ? Date.now() : t, src: s, kind };
   }).filter(x => x.title && /^https?:\/\//.test(x.link));
 }
-async function push(tokens, title, body, link) {
+async function push(tokens, title, body, link, image = "") {
   for (let i = 0; i < tokens.length; i += 500) {
     const chunk = tokens.slice(i, i + 500);
-    const r = await fcm.sendEachForMulticast({ tokens: chunk, notification: { title, body: body.slice(0, 180) },
+    const r = await fcm.sendEachForMulticast({ tokens: chunk, notification: { title, body: body.slice(0, 180), ...(image && /^https:\/\//i.test(image) ? { image } : {}) },
       webpush: { fcmOptions: { link: link.startsWith("https://") ? link : APP_URL } } });
     r.responses.forEach((x, j) => { if (!x.success && /not-registered|invalid-registration/.test(x.error?.code || "")) dead.add(chunk[j]); });
   }
@@ -43,7 +44,7 @@ async function push(tokens, title, body, link) {
 async function sendMany(list, tokens) {
   if (!list.length || !tokens.length) return;
   if (list.length > 3) return push(tokens, `${list.length} berita pasar baru`, list.slice(0, 3).map(x => x.title).join(" • "), APP_URL);
-  for (const x of list) await push(tokens, (x.kind === "resmi" ? "✔ " : "") + x.src, x.title, x.link);
+  for (const x of list) await push(tokens, (x.kind === "resmi" ? "✔ " : "") + x.src, x.title, x.link, x.image || "");
 }
 async function news() {
   const ref = db.doc("meta/news"), snap = await ref.get(), old = snap.exists ? snap.data() : null;
@@ -65,6 +66,25 @@ async function news() {
     used += media.length;
   }
   await ref.set({ items: [...have.values()].sort((a, b) => b.t - a.t).slice(0, 100), updated: Date.now(), hour, n: used });
+}
+
+// ---------- Berita yang diterbitkan admin melalui Firestore ----------
+async function adminNews(){
+  const ref=db.doc("meta/adminNews"),state=await ref.get(),sent=state.exists?state.data().sent||{}:{};
+  const snap=await db.collection("newsAdmin").where("active","==",true).get();
+  const users=(await db.collection("users").where("token","!=",null).get()).docs.map(d=>d.data()).filter(u=>u.token);
+  const fresh=[];
+  for(const d of snap.docs){const x=d.data(),key=d.id;if(!x.notify||sent[key])continue;fresh.push({key,...x});}
+  for(const x of fresh){
+    const eligible=users.filter(u=>(u.scope||"resmi")!=="mati");
+    const idUsers=eligible.filter(u=>u.lang!=="en"),enUsers=eligible.filter(u=>u.lang==="en");
+    const titleID=x.title_id||x.title_en||"Berita TerminalV1",titleEN=x.title_en||x.title_id||"TerminalV1 News";
+    const bodyID=x.description_id||x.description_en||titleID,bodyEN=x.description_en||x.description_id||titleEN;
+    if(idUsers.length)await push(idUsers.map(u=>u.token),titleID,bodyID,x.link||APP_URL,x.imageUrl||"");
+    if(enUsers.length)await push(enUsers.map(u=>u.token),titleEN,bodyEN,x.link||APP_URL,x.imageUrl||"");
+    sent[x.key]=Date.now();
+  }
+  await ref.set({sent:Object.fromEntries(Object.entries(sent).slice(-500)),updated:Date.now()},{merge:true});
 }
 
 // ---------- Alert harga ----------
@@ -125,7 +145,7 @@ function alertText(a, x, r, en) {
 }
 async function alerts() {
   const snap = await db.collection("alerts").where("active", "==", true).get(); if (snap.empty) return;
-  const list = snap.docs.map(d => ({ ref: d.ref, ...d.data() })), q = {}, users = {}, now = Date.now(), today = new Date().toISOString().slice(0, 10);
+  const list = snap.docs.map(d => ({ ...d.data(), firestoreDoc: d.ref })), q = {}, users = {}, now = Date.now(), today = new Date().toISOString().slice(0, 10);
   await Promise.all([...new Set(list.map(a => yh(a.sym)))].map(async s => { q[s] = await quote(s).catch(() => null); }));
   for (const a of list) {
     const x = q[yh(a.sym)]; if (!x) continue;
@@ -138,7 +158,7 @@ async function alerts() {
         Object.assign(patch, { firedAt: now, count: (a.count || 0) + 1, last: x.p, lastAt: now });   // alert TETAP aktif
       }
     } else if (!a.lastAt || now - a.lastAt > 30 * 6e4) Object.assign(patch, { last: x.p, lastAt: now });
-    if (Object.keys(patch).length) await a.ref.update(patch);
+    if (Object.keys(patch).length) await a.firestoreDoc.update(patch);
   }
 }
 
@@ -241,6 +261,7 @@ async function markets() {
 
 async function run() {
   try { await news(); } catch (e) { console.error("berita:", e.message); }
+  try { await adminNews(); } catch (e) { console.error("admin news:", e.message); }
   try { await alerts(); } catch (e) { console.error("alert:", e.message); }
   try { await markets(); } catch (e) { console.error("bursa:", e.message); }
   for (const t of dead) for (const d of (await db.collection("users").where("token", "==", t).get()).docs) await d.ref.update({ token: null });
