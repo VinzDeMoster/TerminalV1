@@ -78,7 +78,8 @@ header{display:flex;flex-direction:column;align-items:stretch;gap:7px;padding:ca
 #cmd{min-width:0;width:100%;height:34px}
 #cmd input{font-size:12px}
 #st{max-width:58%;font-size:11px;line-height:1.35}
-#language,#quick-news,#lock{min-height:34px;white-space:nowrap}
+#language,#quick-news,#lock,#server-select,#server-time{min-height:34px;white-space:nowrap}
+#server-select{background:#000;color:var(--ac);border:1px solid var(--bd);font:inherit;padding:4px 5px}#server-time{display:flex;align-items:center;color:var(--ac);font-size:10px;border:1px solid var(--bd);padding:4px 5px}
 .warning-overlay{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.82)}
 .warning-overlay[hidden]{display:none}
 .warning-box{position:relative;width:min(520px,100%);max-height:85dvh;overflow:auto;background:#090909;border:1px solid var(--ac);box-shadow:0 12px 45px #000;padding:24px 20px 18px}
@@ -124,7 +125,7 @@ body.warning-open{overflow:hidden}
 </style>
 </head>
 <body>
-<header><div class="header-brand"><b class="logo">TG▸TERMINAL</b><span id="st"></span></div><div class="header-actions"><form id="cmd" autocomplete="off"><span>&gt;</span><input id="cmdin" placeholder="KODE + ENTER (AAPL, TSE:7203, BTC)" enterkeyhint="go"><button>GO</button></form><select id="language" class="small-btn" aria-label="Language"><option value="id">ID</option><option value="en">EN</option></select><button id="quick-news" class="small-btn" type="button">BERITA</button><button id="lock" type="button" aria-label="Kunci halaman"></button></div></header>
+<header><div class="header-brand"><b class="logo">TG▸TERMINAL</b><span id="st"></span></div><div class="header-actions"><form id="cmd" autocomplete="off"><span>&gt;</span><input id="cmdin" placeholder="KODE + ENTER (AAPL, TSE:7203, BTC)" enterkeyhint="go"><button>GO</button></form><select id="server-select" class="small-btn" aria-label="Server negara" title="Server waktu"><option value="id">🇮🇩 ID</option><option value="us">🇺🇸 US</option><option value="cn">🇨🇳 CN</option><option value="uk">🇬🇧 UK</option><option value="sg">🇸🇬 SG</option><option value="tw">🇹🇼 TW</option><option value="jp">🇯🇵 JP</option><option value="in">🇮🇳 IN</option><option value="hk">🇭🇰 HK</option><option value="de">🇩🇪 DE</option><option value="ch">🇨🇭 CH</option><option value="fr">🇫🇷 FR</option><option value="it">🇮🇹 IT</option><option value="ru">🇷🇺 RU</option><option value="au">🇦🇺 AU</option><option value="sa">🇸🇦 SA</option><option value="ae">🇦🇪 AE</option></select><span id="server-time" class="small-btn" style="white-space:nowrap">ID --:--:--</span><select id="language" class="small-btn" aria-label="Language"><option value="id">ID</option><option value="en">EN</option></select><button id="quick-news" class="small-btn" type="button">BERITA</button><button id="lock" type="button" aria-label="Kunci halaman"></button></div></header>
 <div id="tape"></div>
 <div class="chips" id="chips"></div>
 <div id="view">
@@ -184,6 +185,7 @@ body.warning-open{overflow:hidden}
   <aside id="side"><div class="sub">NH · BERITA TERBARU</div><div id="side-list"></div></aside>
 </div>
 
+  <section class="pane" id="p-admin"><div class="panel"><div class="sub" style="padding-left:0">ADMIN · PENERBITAN BERITA</div><p class="muted">Login memakai akun email/password Firebase Authentication. UID akun harus terdaftar di koleksi admins dengan enabled=true. Jangan bagikan password.</p><div class="card"><input class="field" id="admin-email" type="email" placeholder="Email admin"><input class="field" id="admin-password" type="password" placeholder="Password admin" style="margin-top:8px"><div class="row" style="margin-top:8px"><button class="action primary" id="admin-login" type="button">Login admin</button><button class="action" id="admin-logout" type="button">Logout</button></div><div id="admin-status" class="statusline"></div></div><form id="admin-news-form" class="card" style="display:none"><input class="field" id="an-title-id" placeholder="Judul berita (Indonesia)" required><input class="field" id="an-title-en" placeholder="News title (English)"><textarea class="field" id="an-desc-id" placeholder="Ringkasan Indonesia" rows="3" style="margin-top:8px"></textarea><textarea class="field" id="an-desc-en" placeholder="English summary" rows="3" style="margin-top:8px"></textarea><input class="field" id="an-image" type="url" placeholder="URL gambar https://..." style="margin-top:8px"><input class="field" id="an-link" type="url" placeholder="URL sumber berita https://..." style="margin-top:8px" required><label class="muted" style="display:block;margin:8px 0"><input type="checkbox" id="an-notify" checked> Kirim notifikasi saat diterbitkan</label><button class="action primary" type="submit">Terbitkan berita</button></form><div id="admin-news-list"></div></div></section>
 <div id="warning-modal" class="warning-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="warning-title">
   <div class="warning-box">
     <button id="warning-close" class="warning-close" type="button" aria-label="Tutup peringatan">×</button>
@@ -211,6 +213,15 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("warning-modal")
 
 function safeLang(){try{return localStorage.getItem("tg_lang")==="en"?"en":"id"}catch(e){return "id"}}
 let LANG=safeLang();
+// Server waktu aplikasi: jam utama mengikuti zona waktu negara pilihan, sedangkan jam bursa di Jam Global tetap memakai zona waktu bursa masing-masing.
+const APP_SERVERS=[
+ {k:"id",flag:"🇮🇩",id:"Indonesia",en:"Indonesia",tz:"Asia/Jakarta"},{k:"us",flag:"🇺🇸",id:"Amerika",en:"United States",tz:"America/New_York"},{k:"cn",flag:"🇨🇳",id:"China",en:"China",tz:"Asia/Shanghai"},{k:"uk",flag:"🇬🇧",id:"Inggris",en:"United Kingdom",tz:"Europe/London"},{k:"sg",flag:"🇸🇬",id:"Singapura",en:"Singapore",tz:"Asia/Singapore"},{k:"tw",flag:"🇹🇼",id:"Taiwan",en:"Taiwan",tz:"Asia/Taipei"},{k:"jp",flag:"🇯🇵",id:"Jepang",en:"Japan",tz:"Asia/Tokyo"},{k:"in",flag:"🇮🇳",id:"India",en:"India",tz:"Asia/Kolkata"},{k:"hk",flag:"🇭🇰",id:"Hong Kong",en:"Hong Kong",tz:"Asia/Hong_Kong"},{k:"de",flag:"🇩🇪",id:"Jerman",en:"Germany",tz:"Europe/Berlin"},{k:"ch",flag:"🇨🇭",id:"Swiss",en:"Switzerland",tz:"Europe/Zurich"},{k:"fr",flag:"🇫🇷",id:"Prancis",en:"France",tz:"Europe/Paris"},{k:"it",flag:"🇮🇹",id:"Italia",en:"Italy",tz:"Europe/Rome"},{k:"ru",flag:"🇷🇺",id:"Rusia",en:"Russia",tz:"Europe/Moscow"},{k:"au",flag:"🇦🇺",id:"Australia",en:"Australia",tz:"Australia/Sydney"},{k:"sa",flag:"🇸🇦",id:"Arab Saudi",en:"Saudi Arabia",tz:"Asia/Riyadh"},{k:"ae",flag:"🇦🇪",id:"UEA",en:"United Arab Emirates",tz:"Asia/Dubai"}
+];
+let APP_SERVER=APP_SERVERS.find(x=>x.k===safeGet("tg_server","id"))||APP_SERVERS[0];
+function updateAppServerClock(){const el=$("server-time");if(!el)return;const now=new Date(),t=new Intl.DateTimeFormat(LANG==="id"?"id-ID":"en-US",{timeZone:APP_SERVER.tz,hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false}).format(now);el.textContent=`${APP_SERVER.flag} ${APP_SERVER.k.toUpperCase()} ${t}`;el.title=`${LANG==="id"?APP_SERVER.id:APP_SERVER.en} · ${APP_SERVER.tz}`;const card=$("selected-server-clock");if(card)card.textContent=new Intl.DateTimeFormat(LANG==="id"?"id-ID":"en-US",{timeZone:APP_SERVER.tz,dateStyle:"full",timeStyle:"medium"}).format(now);}
+$("server-select").value=APP_SERVER.k;$("server-select").addEventListener("change",e=>{APP_SERVER=APP_SERVERS.find(x=>x.k===e.target.value)||APP_SERVERS[0];safeSet("tg_server",APP_SERVER.k);updateAppServerClock();if(tab==="jam")renderWorldClocks();});
+updateAppServerClock();setInterval(updateAppServerClock,1000);
+
 const base = {colorTheme:"dark", locale:LANG, isTransparent:true, width:"100%", height:"100%"};
 const grp = (name, l) => ({name, symbols:l.map(([s, d]) => ({name:s, displayName:d || s.split(":").pop()}))});
 const Q = g => ["market-quotes", {...base, isTransparent:false, showSymbolLogo:true, symbolsGroups:g}];
@@ -330,7 +341,7 @@ const R = {
   chart: () => chartGo(cur.df)
 };
 
-const TABS = [["pasar","Pasar"],["berita","Berita"],["alert","Alert"],["kurs","Kurs"],["harga","Harga Aset"],["jam","Jam Global"],["owners","Pemilik"],["watch","Watchlist"],["saring","Saring"],["sektor","Sektor"],["dividen","Dividen"],["etf","ETF"],["chart","Chart"]];
+const TABS = [["pasar","Pasar"],["berita","Berita"],["alert","Alert"],["kurs","Kurs"],["harga","Harga Aset"],["jam","Jam Global"],["owners","Pemilik"],["watch","Watchlist"],["saring","Saring"],["sektor","Sektor"],["dividen","Dividen"],["etf","ETF"],["chart","Chart"],["admin","Admin"]];
 function show(k) {
   tab = k;
   try { localStorage.setItem("tg_tab", k); } catch(e) {}
@@ -408,9 +419,12 @@ function marketClock(m){
 }
 function renderWorldClocks(){
  const host=$("world-clocks"); if(!host)return;
+ const appNow=new Intl.DateTimeFormat(LANG==="id"?"id-ID":"en-US",{timeZone:APP_SERVER.tz,dateStyle:"full",timeStyle:"medium"}).format(new Date());
+ const appTitle=LANG==="id"?"SERVER APLIKASI TERPILIH":"SELECTED APPLICATION SERVER";
+ const selectedCard=`<div class="sub" style="grid-column:1/-1;padding-left:0">${appTitle}</div><div class="market-card" style="grid-column:1/-1;border-color:var(--ac)"><strong>${APP_SERVER.flag} ${LANG==="id"?APP_SERVER.id:APP_SERVER.en}</strong><div class="time" id="selected-server-clock">${appNow}</div><div class="muted">${APP_SERVER.tz} · ${LANG==="id"?"Jam aplikasi mengikuti server ini. Jam bursa pada kartu lain tetap memakai zona waktu bursa masing-masing.":"Application time follows this server. Each exchange card keeps its own local timezone."}</div></div>`;
  const regionOrder=["Asia","Europe","Amerika & Oseania","Afrika & Timur Tengah","Aset 24 jam"];
  const region=m=>m.a?(m.k==="crypto"?"Aset 24 jam":"Aset 24 jam"):(["Asia/Tokyo","Asia/Seoul","Asia/Shanghai","Asia/Hong_Kong","Asia/Taipei","Asia/Singapore","Asia/Kuala_Lumpur","Asia/Bangkok","Asia/Ho_Chi_Minh","Asia/Kolkata","Asia/Jakarta","Asia/Manila"].includes(m.tz)?"Asia":(["Europe/London","Europe/Berlin","Europe/Paris","Europe/Rome","Europe/Stockholm","Europe/Istanbul","Europe/Zurich","Europe/Amsterdam","Europe/Madrid"].includes(m.tz)?"Europe":(["Africa/Johannesburg","Asia/Riyadh","Asia/Dubai"].includes(m.tz)?"Afrika & Timur Tengah":"Amerika & Oseania")));
- host.innerHTML=regionOrder.map(r=>{const list=ALL.filter(m=>region(m)===r);if(!list.length)return "";return `<div class="sub" style="grid-column:1/-1;padding-left:0">${r.toUpperCase()}</div>`+list.map(m=>{const x=marketClock(m);return `<div class="market-card"><div class="row" style="justify-content:space-between"><strong>${m.f} ${LANG==="en"?(COUNTRY_EN[m.n]||m.n):m.n}</strong><span class="badge ${x.open?"open":"closed"}">${x.open?"BUKA":"TUTUP"}</span></div><div class="time">${x.time}</div><div class="muted">${x.date} · ${m.tz||"Global"}</div><div class="muted">Jam buka: <strong>${x.openAt||"—"}</strong> · Jam tutup: <strong>${x.closeAt||"—"}</strong></div><div class="muted">Sesi: ${x.schedule}</div><div class="muted">Libur: ${x.holiday||"Periksa kalender resmi bursa"}</div><div class="muted" style="margin-top:5px">${x.detail||""}</div></div>`}).join("")}).join("");applyLanguage();
+ host.innerHTML=selectedCard+regionOrder.map(r=>{const list=ALL.filter(m=>region(m)===r);if(!list.length)return "";return `<div class="sub" style="grid-column:1/-1;padding-left:0">${r.toUpperCase()}</div>`+list.map(m=>{const x=marketClock(m);return `<div class="market-card"><div class="row" style="justify-content:space-between"><strong>${m.f} ${LANG==="en"?(COUNTRY_EN[m.n]||m.n):m.n}</strong><span class="badge ${x.open?"open":"closed"}">${x.open?"BUKA":"TUTUP"}</span></div><div class="time">${x.time}</div><div class="muted">${x.date} · ${m.tz||"Global"}</div><div class="muted">Jam buka: <strong>${x.openAt||"—"}</strong> · Jam tutup: <strong>${x.closeAt||"—"}</strong></div><div class="muted">Sesi: ${x.schedule}</div><div class="muted">Libur: ${x.holiday||"Periksa kalender resmi bursa"}</div><div class="muted" style="margin-top:5px">${x.detail||""}</div></div>`}).join("")}).join("");applyLanguage();
 }
 
 // ---- Watchlist: pencarian kode/nama dari katalog populer + input simbol TradingView
@@ -474,7 +488,8 @@ function newsRow(it){
  let title=String(it.title||"Untitled"),src=it.author||it.source||"",i=title.lastIndexOf(" - ");
  if(i>15&&title.length-i<42){if(!src||src==="Publisher")src=title.slice(i+3);title=title.slice(0,i);}
  const d=pd(it.pubDate),fresh=d&&Date.now()-d<18e5;
- return `<a class="nr${fresh?" new":""}" href="${esc(it.link||"#")}" target="_blank" rel="noopener noreferrer"><span class="t">${d?hhmm(d):"--:--"}</span><span><span class="h">${esc(title)}</span><span class="s"><b>${esc(src||"Publisher")}</b>${d?" · "+agoTxt(d):""}</span></span></a>`;
+ const image=it.thumbnail||it.enclosure?.link||it.enclosure?.url||"";
+ return `<a class="nr${fresh?" new":""}" href="${esc(it.link||"#")}" target="_blank" rel="noopener noreferrer"><span class="t">${d?hhmm(d):"--:--"}</span><span>${image?`<img src="${esc(image)}" alt="" loading="lazy" style="width:100%;max-height:130px;object-fit:cover;margin:0 0 6px" onerror="this.remove()">`:""}<span class="h">${esc(title)}</span><span class="s"><b>${esc(src||"Publisher")}</b>${d?" · "+agoTxt(d):""}</span></span></a>`;
 }
 async function loadNews(notifyNew=false){
  if(newsBusy)return;newsBusy=true;$("news-status").textContent=tr("Loading worldwide articles…");
@@ -810,7 +825,7 @@ function fb(){return fbp||(fbp=(async()=>{
  const app=A.initializeApp(FB.cfg),auth=Au.getAuth(app);
  await new Promise(r=>{const u=Au.onAuthStateChanged(auth,()=>{u();r();});});
  if(!auth.currentUser)await Au.signInAnonymously(auth);
- return {Fs,M,app,auth,db:Fs.getFirestore(app)};
+ return {Fs,Au,M,app,auth,db:Fs.getFirestore(app)};
 })());}
 const uref=f=>f.Fs.doc(f.db,"users",f.auth.currentUser.uid);
 function pushUI(){
@@ -860,6 +875,15 @@ R.alert=()=>{pushUI();if(FB_ON)listenAlerts();else $("al-status").textContent=T2
 if(PUSH_ON&&FB_ON&&window.Notification&&Notification.permission==="granted"){fb().then(f=>{const msg=f.M.getMessaging(f.app);f.M.onMessage(msg,p=>toast((p.notification?.title||"")+": "+(p.notification?.body||"")));}).catch(()=>{});}
 else if(PUSH_ON){PUSH_ON=false;safeSet("tg_push",false);}
 lockUI();pushUI();
+
+// ===== Admin berita Firestore =====
+let ADMIN_OK=false;
+async function adminLogin(){try{const f=await fb();const email=$("admin-email").value.trim(),password=$("admin-password").value;if(!email||!password)throw Error("Masukkan email dan password.");await f.Au.signInWithEmailAndPassword(f.auth,email,password);const uid=f.auth.currentUser.uid,ad=await f.Fs.getDoc(f.Fs.doc(f.db,"admins",uid));if(!ad.exists()||ad.data().enabled!==true){await f.Au.signOut(f.auth);throw Error("Akun belum diberi izin admin. Tambahkan UID ke koleksi admins di Firestore.");}ADMIN_OK=true;$("admin-news-form").style.display="block";$("admin-status").textContent="Login admin berhasil.";loadAdminNews();}catch(e){$("admin-status").textContent="Login gagal: "+(e.code||e.message);}}
+$("admin-login")?.addEventListener("click",adminLogin);
+$("admin-logout")?.addEventListener("click",async()=>{try{const f=await fb();await f.Au.signOut(f.auth);}catch(e){}ADMIN_OK=false;$("admin-news-form").style.display="none";$("admin-status").textContent="Logout.";});
+async function loadAdminNews(){if(!ADMIN_OK)return;try{const f=await fb(),q=await f.Fs.getDocs(f.Fs.query(f.Fs.collection(f.db,"newsAdmin"),f.Fs.orderBy("createdAt","desc")));$("admin-news-list").innerHTML=q.docs.map(d=>{const x=d.data();return `<div class="card"><b>${esc(x.title_id||x.title_en||"Berita")}</b><div class="muted">${x.active?"AKTIF":"NONAKTIF"} · ${new Date(x.createdAt||Date.now()).toLocaleString()}</div></div>`}).join("")||"<div class=muted>Belum ada berita admin.</div>";}catch(e){$("admin-status").textContent="Gagal membaca berita: "+e.message;}}
+$("admin-news-form")?.addEventListener("submit",async e=>{e.preventDefault();if(!ADMIN_OK)return;try{const f=await fb();const image=$("an-image").value.trim(),link=$("an-link").value.trim();if(image&&!/^https:\/\//i.test(image))throw Error("URL gambar harus HTTPS.");if(!/^https:\/\//i.test(link))throw Error("URL berita harus HTTPS.");await f.Fs.addDoc(f.Fs.collection(f.db,"newsAdmin"),{title_id:$("an-title-id").value.trim(),title_en:$("an-title-en").value.trim(),description_id:$("an-desc-id").value.trim(),description_en:$("an-desc-en").value.trim(),imageUrl:image,link,active:true,notify:$("an-notify").checked,createdAt:Date.now(),createdBy:f.auth.currentUser.uid});e.target.reset();$("admin-status").textContent="Berita diterbitkan. Server akan memeriksa dan mengirim notifikasi pada siklus berikutnya.";loadAdminNews();}catch(err){$("admin-status").textContent="Gagal menerbitkan: "+(err.code||err.message);}});
+
 
 // ===== Notifikasi jam bursa per negara =====
 const MK=[["id","🇮🇩","Indonesia","Indonesia"],["us","🇺🇸","Amerika Serikat","United States"],["ca","🇨🇦","Kanada","Canada"],["mx","🇲🇽","Meksiko","Mexico"],["br","🇧🇷","Brasil","Brazil"],["uk","🇬🇧","Inggris","United Kingdom"],["de","🇩🇪","Jerman","Germany"],["fr","🇫🇷","Prancis","France"],["it","🇮🇹","Italia","Italy"],["es","🇪🇸","Spanyol","Spain"],["ch","🇨🇭","Swiss","Switzerland"],["se","🇸🇪","Swedia","Sweden"],["tr","🇹🇷","Turki","Turkey"],["sa","🇸🇦","Arab Saudi","Saudi Arabia"],["ae","🇦🇪","Uni Emirat Arab","United Arab Emirates"],["za","🇿🇦","Afrika Selatan","South Africa"],["in","🇮🇳","India","India"],["cn","🇨🇳","China","China"],["hk","🇭🇰","Hong Kong","Hong Kong"],["tw","🇹🇼","Taiwan","Taiwan"],["jp","🇯🇵","Jepang","Japan"],["kr","🇰🇷","Korea Selatan","South Korea"],["sg","🇸🇬","Singapura","Singapore"],["my","🇲🇾","Malaysia","Malaysia"],["th","🇹🇭","Thailand","Thailand"],["vn","🇻🇳","Vietnam","Vietnam"],["au","🇦🇺","Australia","Australia"],["nz","🇳🇿","Selandia Baru","New Zealand"]];

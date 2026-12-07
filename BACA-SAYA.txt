@@ -46,7 +46,7 @@ CATATAN
   - Repo publik: workflow terjadwal dimatikan GitHub bila 60 hari tanpa aktivitas; nyalakan lagi di tab Actions.
   - Harga alert dari Yahoo Finance (bisa tertunda). Simbol seperti di TradingView (NASDAQ:AAPL, TSE:7203,
     BINANCE:BTCUSDT, FX:EURUSD). Simbol tanpa bursa dianggap simbol Yahoo (mis. GC=F, ^GSPC).
-  - Alert sekali jalan: setelah terpicu jadi nonaktif; ketuk "Aktifkan lagi" untuk memasangnya ulang.
+  - Alert harga tetap aktif setelah notifikasi. Gunakan tombol Jeda/Lanjut atau Hapus untuk mengelolanya.
 
 NOTIFIKASI JAM BURSA (baru)
   Menu Alert > "Notifikasi jam bursa" > pilih negara > ketuk pilihannya: 15 mnt sebelum buka, Buka,
@@ -65,3 +65,11 @@ ALERT HARGA (diperbarui)
   - "Naik/Turun % hari ini": maksimal satu notif per hari, aktif lagi besok.
   - Tombol: Reset acuan (acuan = harga sekarang), Jeda/Lanjut, Hapus.
   - File yang berubah di pembaruan ini: index.html dan notifier/notifier.mjs.
+
+
+FITUR TAMBAHAN (PAKET INI)
+- Pilihan server waktu: Indonesia, Amerika, China, Inggris, Singapura, Taiwan, Jepang, India, Hong Kong, Jerman, Swiss, Prancis, Italia, Rusia, Australia, Arab Saudi, dan UEA. Jam aplikasi mengikuti zona waktu pilihan; jam bursa pada Jam Global tetap mengikuti zona waktu bursa masing-masing.
+- Admin berita: aktifkan provider Email/Password di Firebase Authentication dan buat akun admin, lalu buat dokumen Firestore admins/{UID} dengan enabled=true (lakukan dari Firebase Console sebagai pemilik proyek). Admin login dari tab Admin.
+- Berita admin disimpan di koleksi newsAdmin. Isi judul/ringkasan Indonesia dan Inggris, URL gambar HTTPS dan URL sumber HTTPS. Pengiriman notifikasi dilakukan oleh notifier saat siklus berikutnya. Bahasa notifikasi mengikuti preferensi pengguna.
+- Firestore Rules paket ini menambahkan akses newsAdmin hanya untuk UID yang terdaftar aktif pada admins. Jangan memberi akses admin kepada akun yang tidak dipercaya.
+- Gambar push memerlukan URL gambar publik HTTPS yang dapat diakses perangkat.
