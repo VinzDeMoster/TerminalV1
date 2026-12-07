@@ -888,11 +888,11 @@ async function enablePush(){
  if(!isSecureContext)return toast(T2("Push butuh https (GitHub Pages) atau localhost","Push needs https (GitHub Pages) or localhost"));
  if(await Notification.requestPermission()!=="granted")return toast(T2("Izin ditolak. Aktifkan di pengaturan situs pada browser.","Permission denied. Enable it in the browser site settings."));
  try{
-  const f=await fb(),reg=await navigator.serviceWorker.register("firebase-messaging-sw.js?c="+encodeURIComponent(JSON.stringify(FB.cfg)));
+  const f=await fb(),reg=await navigator.serviceWorker.register("firebase-messaging-sw.js?v=2&c="+encodeURIComponent(JSON.stringify(FB.cfg)));
   await navigator.serviceWorker.ready;
   const msg=f.M.getMessaging(f.app),token=await f.M.getToken(msg,{vapidKey:FB.vapid,serviceWorkerRegistration:reg});
   await f.Fs.setDoc(uref(f),{token,scope:$("push-scope").value||"resmi",lang:LANG,mkt:MK_SEL,updated:Date.now()},{merge:true});
-  f.M.onMessage(msg,p=>toast((p.notification?.title||"")+": "+(p.notification?.body||"")));
+  if(!window.__tv1ForegroundMessageBound){window.__tv1ForegroundMessageBound=true;f.M.onMessage(msg,p=>toast((p.notification?.title||"")+": "+(p.notification?.body||"")));}
   PUSH_ON=true;safeSet("tg_push",true);pushUI();listenAlerts();toast(T2("Notifikasi push aktif ✔","Push notifications enabled ✔"));
  }catch(err){toast(T2("Gagal mengaktifkan push: ","Failed to enable push: ")+(err.code||err.message));}
 }
@@ -918,7 +918,7 @@ $("al-list").onclick=async e=>{
  if(b.dataset.a==="del")await f.Fs.deleteDoc(r);else await f.Fs.updateDoc(r,{active:true,firedAt:f.Fs.deleteField()});
 };
 R.alert=()=>{pushUI();if(FB_ON)listenAlerts();else $("al-status").textContent=T2("Firebase belum diisi. Alert dan push butuh Firebase + server notifikasi (lihat BACA-SAYA.txt).","Firebase is not configured. Alerts and push need Firebase + the notification server (see README.txt).");};
-if(PUSH_ON&&FB_ON&&window.Notification&&Notification.permission==="granted"){fb().then(f=>{const msg=f.M.getMessaging(f.app);f.M.onMessage(msg,p=>toast((p.notification?.title||"")+": "+(p.notification?.body||"")));}).catch(()=>{});}
+if(PUSH_ON&&FB_ON&&window.Notification&&Notification.permission==="granted"){fb().then(f=>{const msg=f.M.getMessaging(f.app);if(!window.__tv1ForegroundMessageBound){window.__tv1ForegroundMessageBound=true;f.M.onMessage(msg,p=>toast((p.notification?.title||"")+": "+(p.notification?.body||"")));}}).catch(()=>{});}
 else if(PUSH_ON){PUSH_ON=false;safeSet("tg_push",false);}
 lockUI();pushUI();
 
