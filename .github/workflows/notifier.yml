@@ -1,22 +1,33 @@
 name: notifier
+
 on:
   schedule:
     - cron: "*/5 * * * *"
   workflow_dispatch:
+
 concurrency:
   group: notifier
   cancel-in-progress: false
+
 jobs:
   run:
     runs-on: ubuntu-latest
     timeout-minutes: 4
+
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
-      - run: npm install --no-audit --no-fund
-      - run: node notifier.mjs
+          node-version: 22
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+        working-directory: notifier
+
+      - name: Run notifier
+        run: node notifier.mjs
+        working-directory: notifier
         env:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
           APP_URL: ${{ secrets.APP_URL }}
