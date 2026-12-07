@@ -90,22 +90,55 @@ async function quote(y) {
   return m?.regularMarketPrice ? { p: m.regularMarketPrice, prev: m.chartPreviousClose ?? m.previousClose } : null;
 }
 const fmt = n => n >= 100 ? n.toFixed(2) : n.toPrecision(5).replace(/\.?0+$/, "");
+// @eval-begin
+const EPS = 1e-9;
+function evalAlert(a, x, today) {   // murni (tanpa Firebase): hasilnya {hit, patch, c, daily}
+  const p = x.p, daily = x.prev ? (p / x.prev - 1) * 100 : null, patch = {};
+  let hit = false, c = null;
+  if (a.type === "above" || a.type === "below") {
+    const beyond = a.type === "above" ? p >= a.val : p <= a.val;
+    if (beyond && !a.latched) { hit = true; patch.latched = true; }
+    else if (!beyond && a.latched) patch.latched = false;       // aktif lagi otomatis setelah harga kembali melewati target
+  } else if (a.type === "up_pct" || a.type === "dn_pct") {
+    const beyond = daily != null && (a.type === "up_pct" ? daily >= a.val - EPS : daily <= -a.val + EPS);
+    if (beyond && a.lastDay !== today) { hit = true; patch.lastDay = today; }   // maksimal sekali sehari, besok aktif lagi
+  } else {   // from_up | from_dn | from_both: persen dari harga acuan (tidak per hari)
+    if (!(a.ref > 0)) { patch.ref = p; patch.refAuto = true; }  // acuan otomatis = harga saat ini
+    else {
+      c = (p / a.ref - 1) * 100;
+      hit = a.type === "from_up" ? c >= a.val - EPS : a.type === "from_dn" ? c <= -a.val + EPS : Math.abs(c) >= a.val - EPS;
+      if (hit) { patch.ref = p; patch.refAuto = true; }         // acuan pindah ke harga sekarang; alert tetap aktif
+    }
+  }
+  return { hit, patch, c, daily };
+}
+// @eval-end
+function alertText(a, x, r, en) {
+  const p = x.p, dir = v => en ? (v >= 0 ? "rose" : "fell") : (v >= 0 ? "naik" : "turun");
+  if (a.type === "above" || a.type === "below")
+    return en ? `${a.sym} ${a.type === "above" ? "rose to" : "fell to"} ${fmt(p)} (target ${a.type === "above" ? "≥" : "≤"} ${a.val})`
+              : `${a.sym} ${a.type === "above" ? "naik ke" : "turun ke"} ${fmt(p)} (target ${a.type === "above" ? "≥" : "≤"} ${a.val})`;
+  if (a.type === "up_pct" || a.type === "dn_pct")
+    return en ? `${a.sym} ${dir(r.daily)} ${Math.abs(r.daily).toFixed(2)}% today (price ${fmt(p)})` : `${a.sym} ${dir(r.daily)} ${Math.abs(r.daily).toFixed(2)}% hari ini (harga ${fmt(p)})`;
+  return en ? `${a.sym} ${dir(r.c)} ${Math.abs(r.c).toFixed(2)}% from reference ${fmt(a.ref)}. Price ${fmt(p)}; new reference ${fmt(p)}.`
+            : `${a.sym} ${dir(r.c)} ${Math.abs(r.c).toFixed(2)}% dari acuan ${fmt(a.ref)}. Harga ${fmt(p)}; acuan baru ${fmt(p)}.`;
+}
 async function alerts() {
   const snap = await db.collection("alerts").where("active", "==", true).get(); if (snap.empty) return;
-  const list = snap.docs.map(d => ({ ref: d.ref, ...d.data() })), q = {}, tokens = {}, now = Date.now();
+  const list = snap.docs.map(d => ({ ref: d.ref, ...d.data() })), q = {}, users = {}, now = Date.now(), today = new Date().toISOString().slice(0, 10);
   await Promise.all([...new Set(list.map(a => yh(a.sym)))].map(async s => { q[s] = await quote(s).catch(() => null); }));
   for (const a of list) {
     const x = q[yh(a.sym)]; if (!x) continue;
-    const pct = x.prev ? (x.p / x.prev - 1) * 100 : null;
-    const hit = a.type === "above" ? x.p >= a.val : a.type === "below" ? x.p <= a.val
-      : a.type === "up_pct" ? pct != null && pct >= a.val : pct != null && pct <= -a.val;
-    if (!hit) { if (!a.lastAt || now - a.lastAt > 30 * 6e4) await a.ref.update({ last: x.p, lastAt: now }); continue; }
-    if (!(a.uid in tokens)) tokens[a.uid] = (await db.doc("users/" + a.uid).get()).data()?.token || null;
-    if (!tokens[a.uid]) continue;   // belum ada push aktif: biarkan alert tetap aktif
-    const body = a.type === "above" ? `${a.sym} naik ke ${fmt(x.p)} (target ≥ ${a.val})` : a.type === "below" ? `${a.sym} turun ke ${fmt(x.p)} (target ≤ ${a.val})`
-      : `${a.sym} ${pct >= 0 ? "naik" : "turun"} ${Math.abs(pct).toFixed(2)}% hari ini (harga ${fmt(x.p)})`;
-    await push([tokens[a.uid]], "Alert harga", body, APP_URL);
-    await a.ref.update({ active: false, firedAt: now, last: x.p, lastAt: now });
+    const r = evalAlert(a, x, today), patch = { ...r.patch };
+    if (r.hit) {
+      const u = users[a.uid] ??= (await db.doc("users/" + a.uid).get()).data() || {};
+      if (!u.token) { delete patch.ref; delete patch.refAuto; delete patch.lastDay; delete patch.latched; }   // belum ada push aktif: tetap siaga
+      else {
+        await push([u.token], u.lang === "en" ? "Price alert" : "Alert harga", alertText(a, x, r, u.lang === "en"), APP_URL);
+        Object.assign(patch, { firedAt: now, count: (a.count || 0) + 1, last: x.p, lastAt: now });   // alert TETAP aktif
+      }
+    } else if (!a.lastAt || now - a.lastAt > 30 * 6e4) Object.assign(patch, { last: x.p, lastAt: now });
+    if (Object.keys(patch).length) await a.ref.update(patch);
   }
 }
 
